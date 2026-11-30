@@ -1,0 +1,759 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="preto" data-ink="ambar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Card Wish List</title>
+<script>
+  try {
+    const t = JSON.parse(localStorage.getItem('cwl-tema') || '{}');
+    if (t.theme) document.documentElement.dataset.theme = t.theme;
+    if (t.ink) document.documentElement.dataset.ink = t.ink;
+  } catch {}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Temas: o fundo (data-theme) e a tinta (data-ink) variam de forma independente.
+   A tinta só aparece em dados: obtidas, progresso e melhor preço. */
+:root {
+  --ground:#000; --surface:#111; --raised:#2a2a2a; --rule:#222; --control:#555;
+  --text:#fff; --muted:#b4b4b4; --faint:#949494;
+  --primary:#fff; --primary-ink:#000;
+  --positive:#3fc07a; --negative:#ef6b82; --warn-bg:#2b2414; --warn-ink:#e5a93b;
+  --radius-card:20px; --radius-inner:10px; --gap:14px; --pad:28px; --control-height:36px;
+}
+[data-theme=grafite] { --ground:#0e0d0c; --surface:#1a1917; --raised:#2f2d2a; --rule:#2a2826; --control:#5c5a56; --faint:#a09d98; }
+[data-theme=claro] {
+  --ground:#f4f4f4; --surface:#fff; --raised:#e9e9e9; --rule:#e2e2e2; --control:#8a8a8a;
+  --text:#111; --muted:#4f4f4f; --faint:#666;
+  --primary:#111; --primary-ink:#fff;
+  --positive:#1d7345; --negative:#c4242a; --warn-bg:#fff4d6; --warn-ink:#7a4a00;
+}
+[data-ink=ambar]{--accent:#f2b33d} [data-ink=ametista]{--accent:#bd94f2} [data-ink=esmeralda]{--accent:#4cc38a}
+[data-ink=rubi]{--accent:#f0596b} [data-ink=safira]{--accent:#4cb3f0} [data-ink=aco]{--accent:#c2cad2}
+[data-theme=claro][data-ink=ambar]{--accent:#946000} [data-theme=claro][data-ink=ametista]{--accent:#7a3fc2}
+[data-theme=claro][data-ink=esmeralda]{--accent:#12794d} [data-theme=claro][data-ink=rubi]{--accent:#c0283c}
+[data-theme=claro][data-ink=safira]{--accent:#0f6fb0} [data-theme=claro][data-ink=aco]{--accent:#56616b}
+
+* { box-sizing:border-box }
+html { background:var(--ground); color-scheme:dark }
+html[data-theme=claro] { color-scheme:light }
+body { margin:0; background:var(--ground); color:var(--text); font:400 14px/20px "Inter",system-ui,sans-serif; font-variant-numeric:tabular-nums }
+h1,h2,h3,p { margin:0 } h1 { font-size:20px; line-height:26px; font-weight:600 } h2 { font-size:16px; line-height:22px; font-weight:600 }
+a { color:inherit; text-decoration:none }
+button,input,select,textarea { font:inherit; color:inherit }
+svg.i { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; flex:none }
+:focus-visible { outline:2px solid var(--text); outline-offset:2px }
+.muted { color:var(--muted) } .faint { color:var(--faint); font-size:12px; line-height:16px } .num { text-align:right; white-space:nowrap }
+.visually-hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+
+.shell { display:grid; grid-template:"side top" 64px "side main" 1fr / 220px 1fr; min-height:100dvh }
+.side { grid-area:side; border-right:1px solid var(--rule); padding:0 12px 20px; display:flex; flex-direction:column; position:sticky; top:0; height:100dvh }
+.brand { display:flex; align-items:center; gap:10px; height:64px; padding:0 10px; font-weight:600 }
+.brand svg { width:24px; height:27px; flex:none }
+.nav { display:flex; flex-direction:column; gap:2px; margin-top:8px }
+.nav a { display:flex; align-items:center; gap:10px; height:36px; padding:0 10px; color:var(--faint); border-radius:8px }
+.nav a:hover { color:var(--muted) } .nav a[aria-current=page] { color:var(--text); font-weight:500 }
+.credit { margin-top:auto; padding:0 10px; color:var(--faint); font-size:12px; line-height:16px }
+.top { grid-area:top; display:flex; align-items:center; gap:12px; padding:0 var(--pad); border-bottom:1px solid var(--rule); position:sticky; top:0; background:var(--ground); z-index:5 }
+.top .mobile-brand { display:none }
+.search-btn { flex:1; max-width:520px; height:36px; display:flex; align-items:center; gap:10px; padding:0 14px; background:var(--surface); border:0; border-radius:999px; color:var(--faint); cursor:pointer; text-align:left }
+.search-btn:hover { color:var(--muted) }
+.top-right { margin-left:auto; display:flex; align-items:center; gap:12px; height:100% }
+.game { display:flex; align-items:center; gap:8px; height:100%; padding-left:14px; border-left:1px solid var(--rule); white-space:nowrap }
+main { grid-area:main; padding:28px var(--pad) 64px; min-width:0 }
+.wrap { max-width:1320px; margin:0 auto; display:flex; flex-direction:column; gap:20px }
+
+.btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:var(--control-height); padding:0 14px; border-radius:999px; border:1px solid var(--control); background:none; cursor:pointer; white-space:nowrap; font-weight:500; transition:transform .1s }
+.btn:hover { background:var(--raised) } .btn:active { transform:scale(.97) }
+.btn.primary { background:var(--primary); color:var(--primary-ink); border-color:var(--primary) } .btn.primary:hover { opacity:.86 }
+.btn.text { border-color:transparent; padding:0 8px } .btn.danger { color:var(--negative) }
+.btn[disabled] { cursor:not-allowed; color:var(--faint); border-color:var(--rule) } .btn.primary[disabled] { background:var(--raised); border-color:var(--raised); opacity:1 }
+.icon-btn { width:36px; height:36px; display:inline-grid; place-items:center; border:0; background:none; border-radius:999px; cursor:pointer; flex:none }
+.icon-btn:hover { background:var(--raised) }
+input.field,select.field,textarea.field { min-height:38px; padding:8px 12px; width:100%; background:var(--ground); border:1px solid var(--control); border-radius:10px }
+[data-theme=claro] input.field,[data-theme=claro] select.field,[data-theme=claro] textarea.field { background:#fff }
+input::placeholder,textarea::placeholder { color:var(--faint) }
+input.money { width:96px; text-align:right; min-height:32px; padding:4px 8px; font-variant-numeric:tabular-nums }
+label.lab { display:flex; flex-direction:column; gap:6px; font-weight:500 } label.lab > * { font-weight:400 }
+
+.title-row { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; flex-wrap:wrap }
+.title-row p { margin-top:4px; color:var(--muted) } .actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center }
+.card { background:var(--surface); border-radius:var(--radius-card); padding:20px }
+.tabs { display:flex; gap:20px; border-bottom:1px solid var(--rule); overflow-x:auto; scrollbar-width:none }
+.tabs > * { background:none; border:0; border-bottom:2px solid transparent; padding:8px 0 10px; color:var(--muted); cursor:pointer; white-space:nowrap; display:block; margin-bottom:-1px }
+.tabs > [aria-selected=true],.tabs > [aria-current=true] { color:var(--text); border-color:var(--text); font-weight:500 }
+.toolbar { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap }
+.seg { display:inline-flex; background:var(--surface); border-radius:999px; padding:3px }
+.seg button { display:flex; align-items:center; gap:6px; height:30px; padding:0 12px; border:0; border-radius:999px; background:none; color:var(--muted); cursor:pointer }
+.seg button[aria-pressed=true] { background:var(--raised); color:var(--text) }
+
+table { border-collapse:collapse; width:100% }
+th { font-weight:400; font-size:12px; color:var(--faint); text-align:left; padding:0 12px 8px; white-space:nowrap }
+td { padding:10px 12px; border-top:1px solid var(--rule); vertical-align:middle }
+th:first-child,td:first-child { padding-left:0 } th:last-child,td:last-child { padding-right:0 } th.num { text-align:right }
+tr.row-link { cursor:pointer } tr.row-link:hover td { background:var(--raised) }
+.who { display:flex; align-items:center; gap:12px; min-width:0 } .who b { font-weight:500; display:block } .who .thumb { flex:none }
+.thumb { width:44px; aspect-ratio:5/7; object-fit:cover; border-radius:4px; background:var(--raised); display:block }
+.pill { display:inline-flex; align-items:center; height:22px; padding:0 8px; border-radius:999px; background:var(--raised); font-size:12px; font-weight:500; white-space:nowrap; flex:none }
+.pill.warn { background:var(--warn-bg); color:var(--warn-ink) }
+.track { display:block; height:6px; border-radius:999px; background:var(--raised); overflow:hidden; min-width:80px }
+.track i { display:block; height:100%; background:var(--accent); border-radius:999px }
+.link-btn { background:none; border:0; padding:0; cursor:pointer; text-align:left; font-weight:500; text-decoration:underline; text-underline-offset:3px }
+.good { color:var(--positive) } .bad { color:var(--negative) } .best { color:var(--accent); font-weight:600 }
+
+/* A carta e seus hexágonos de obtidas: o elemento próprio deste produto. */
+.obj { display:flex; gap:14px; align-items:center; flex-wrap:wrap }
+.obj .cover { width:50px; aspect-ratio:5/7; object-fit:cover; border-radius:4px; background:var(--raised) }
+.obj .id { flex:1; min-width:220px } .obj .id p { color:var(--muted); font-size:13px; margin-top:2px }
+.stats { display:grid; grid-template-columns:1.4fr 1fr 1.4fr; gap:20px; margin-top:20px; padding-top:18px; border-top:1px solid var(--rule) }
+.stat span { display:block; color:var(--muted); font-size:13px } .stat strong { display:block; margin-top:2px; font-size:24px; line-height:30px; font-weight:600 }
+.stat strong small { font-size:14px; font-weight:400; color:var(--muted) } .stat em { font-style:normal; font-size:12px; color:var(--faint) }
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(168px,1fr)); gap:22px 14px }
+.tile { position:relative; min-width:0 }
+.art { display:block; width:100%; padding:0; border:0; background:var(--raised); border-radius:12px; overflow:hidden; aspect-ratio:5/7; cursor:pointer; position:relative; transition:transform .12s }
+.art:hover { transform:translateY(-3px) } .art img { width:100%; height:100%; object-fit:cover; display:block }
+.tile[data-s=nenhuma] img { filter:grayscale(1); opacity:.5 }
+.qty { position:absolute; left:8px; top:8px; padding:0 8px; height:24px; display:flex; align-items:center; border-radius:999px; background:#000; color:#fff; font-weight:600; font-size:13px }
+.tile b { display:block; font-weight:500; margin-top:8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.tile .faint { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.pips { display:flex; align-items:center; margin:4px 0 0 -4px; flex-wrap:wrap }
+.pip { width:24px; height:30px; padding:0; display:grid; place-items:center; background:none; border:0; cursor:pointer }
+.pip svg { width:15px; height:17px; fill:none; stroke:var(--control); stroke-width:1.5 } .pip.on svg { fill:var(--accent); stroke:var(--accent) } .pip:hover svg { stroke:var(--text) } .pip.on:hover svg { stroke:var(--accent) }
+.pips .state { margin-left:6px; color:var(--muted); font-size:12px; white-space:nowrap }
+.check { position:absolute; right:8px; top:8px; width:24px; height:24px; accent-color:var(--accent); margin:0; cursor:pointer }
+.stepper { display:inline-flex; align-items:center; gap:2px } .stepper button { width:28px; height:28px; border:0; border-radius:999px; background:var(--raised); cursor:pointer; line-height:1 } .stepper button:hover { opacity:.8 } .stepper output { min-width:26px; text-align:center }
+.selbar { position:sticky; bottom:16px; display:flex; justify-content:space-between; align-items:center; gap:12px; background:var(--raised); padding:10px 10px 10px 18px; border-radius:999px; box-shadow:0 8px 24px rgba(0,0,0,.35); z-index:4 }
+
+.split { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.3fr); gap:var(--gap); align-items:start }
+.answer span { color:var(--muted) } .answer strong { display:block; font-size:32px; line-height:40px; font-weight:600; letter-spacing:-.02em; margin:4px 0 } .answer h2 { font-weight:500 }
+.bars { display:flex; flex-direction:column; gap:12px } .bar-row { display:grid; grid-template-columns:176px 1fr 92px; gap:12px; align-items:center } .bar-row > :first-child { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.bar { position:relative; height:12px } .bar i { display:block; height:100%; background:var(--faint); border-radius:0 3px 3px 0 } .bar i.top { background:var(--accent) } .bar i.partial { background:none; border:1px dashed var(--faint) } .bar u { position:absolute; top:-5px; bottom:-5px; width:1px; background:var(--text) }
+.matrix { overflow-x:auto } .matrix table { min-width:760px } .matrix td,.matrix th { white-space:nowrap } .matrix tfoot td { font-weight:500 } .matrix tfoot .faint { font-weight:400 }
+.matrix th:first-child,.matrix td:first-child { position:sticky; left:0; background:var(--surface); z-index:1 }
+.matrix .who { max-width:230px } .matrix .who b { overflow:hidden; text-overflow:ellipsis } .matrix tr.total td { font-size:16px; font-weight:600 }
+
+dialog { background:var(--surface); color:var(--text); border:0; border-radius:var(--radius-card); padding:0; width:min(640px,calc(100vw - 32px)); max-height:calc(100dvh - 40px); box-shadow:0 20px 60px rgba(0,0,0,.5) }
+dialog.wide { width:min(1120px,calc(100vw - 32px)) }
+dialog::backdrop { background:rgba(0,0,0,.65) }
+.dlg-head { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:16px 20px; position:sticky; top:0; background:var(--surface); z-index:2 }
+.dlg-body { padding:4px 20px 20px; display:flex; flex-direction:column; gap:16px } .dlg-foot { display:flex; justify-content:flex-end; gap:8px; padding-top:4px }
+.res { display:flex; align-items:center; gap:12px; padding:8px 0; border-top:1px solid var(--rule) } .res .who { flex:1 }
+.card-dlg { display:grid; grid-template-columns:220px 1fr; gap:20px } .card-dlg img { width:100%; border-radius:12px; background:var(--raised); aspect-ratio:5/7; object-fit:cover; display:block }
+.kv { display:flex; justify-content:space-between; align-items:center; gap:12px; min-height:40px }
+.offer-form { display:grid; grid-template-columns:1fr 72px auto; gap:8px; align-items:end } .offer-form .vendor { grid-column:1/-1 }
+.empty { border:1px dashed var(--control); border-radius:10px; padding:12px 14px; color:var(--muted) }
+/* Formato da imagem exportada: fundo em degradê, cartas em grade e quantidade no canto superior direito. */
+.cols { display:flex; align-items:center; justify-content:center; gap:10px; font-weight:500 } .cols output { min-width:24px; text-align:center; font-size:16px; font-weight:600 }
+.cols button { width:36px; height:36px; border:1px solid var(--control); border-radius:8px; background:var(--raised); font-size:18px; line-height:1; cursor:pointer } .cols button:hover:not(:disabled) { opacity:.8 } .cols button:disabled { color:var(--faint); cursor:not-allowed }
+.sheet { background:linear-gradient(135deg,#e8831f 0%,#b98a5e 50%,#6f8a93 100%); padding:12px; border-radius:10px } /* taste-skill-ignore */
+.sheet-grid { display:grid; gap:6px; align-items:start } .sheet-grid > div { container-type:inline-size; position:relative; overflow:hidden; border-radius:6px; background:#000 } .sheet-grid img { width:100%; aspect-ratio:5/7; object-fit:cover; display:block }
+.sheet-grid .qty { left:auto; right:0; top:0; height:auto; padding:.28em .6em; border-radius:0 0 0 6px; font-weight:700; font-size:clamp(7px,11cqw,15px); line-height:1.2 }
+.export-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px } .export-actions .btn { min-height:44px }
+.toast { position:fixed; left:50%; bottom:24px; translate:-50% 0; width:max-content; max-width:calc(100vw - 32px); padding:10px 16px; background:var(--text); color:var(--ground); border-radius:12px; z-index:50 }
+.theme { position:relative } .theme summary { list-style:none; cursor:pointer } .theme summary::-webkit-details-marker { display:none }
+.theme-pop { position:absolute; right:0; top:44px; width:264px; padding:16px; border-radius:16px; background:var(--raised); box-shadow:0 12px 32px rgba(0,0,0,.45); display:flex; flex-direction:column; gap:14px; z-index:20 }
+.theme-pop fieldset { border:0; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:6px } .theme-pop legend { padding:0 0 6px; font-weight:500 }
+.opt { position:relative; display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 10px; border-radius:999px; cursor:pointer; border:1px solid var(--control) } .opt input { position:absolute; opacity:0 } .opt:has(input:checked) { background:var(--primary); color:var(--primary-ink); border-color:var(--primary) } .opt:has(input:focus-visible) { outline:2px solid var(--text); outline-offset:2px }
+.opt i { width:10px; height:12px; clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%) }
+.sources { border:0; margin:0; padding:0; display:flex; flex-direction:column; gap:6px } .sources legend { padding:0 0 6px; font-weight:500 }
+.source { display:flex; align-items:center; gap:10px; min-height:44px; padding:0 14px; border-radius:10px; background:var(--raised); cursor:pointer } .source input { accent-color:var(--text); margin:0; flex:none } .source span:last-child { margin-left:auto; white-space:nowrap } .source.off { cursor:not-allowed; color:var(--faint) } .source.off .muted { color:var(--faint) }
+.bottom-nav { display:none }
+.only-phone { display:none }
+
+@media (max-width:900px) {
+  :root { --pad:16px }
+  .shell { display:block; padding-bottom:calc(64px + env(safe-area-inset-bottom)) } .side { display:none }
+  .top { height:56px; gap:8px } .top .mobile-brand { display:block; width:22px; height:25px; flex:none } .game span { display:none } .game { padding-left:10px }
+  .search-btn { height:40px } .search-btn kbd { display:none }
+  main { padding-top:20px; padding-bottom:32px }
+  .bottom-nav { display:grid; grid-template-columns:repeat(5,1fr); position:fixed; inset:auto 0 0; background:var(--ground); border-top:1px solid var(--rule); padding-bottom:env(safe-area-inset-bottom); z-index:10 }
+  .bottom-nav a { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; height:60px; color:var(--faint); font-size:12px } .bottom-nav a[aria-current=page] { color:var(--text); font-weight:500 }
+  .split { grid-template-columns:minmax(0,1fr) } .selbar { bottom:76px } 
+  .btn,.icon-btn { min-height:44px; min-width:44px } .seg button { height:38px }
+}
+@media (max-width:640px) {
+  .grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px 12px }
+  .pip { width:26px; height:44px } .pips { margin-top:0 }
+  .stats { grid-template-columns:1fr 1fr } .stats .stat:last-child { grid-column:1/-1 }
+  .obj .actions,.title-row .actions { width:100% } .obj .actions .btn.primary,.title-row .actions .btn.primary { flex:1 }
+  .only-phone { display:block } .hide-phone { display:none }
+  td,th { padding-left:8px; padding-right:8px }
+  .bar-row { grid-template-columns:1fr 92px; gap:4px 8px } .bar-row > :first-child { grid-column:1/-1 } .bars { gap:16px } .answer strong { font-size:28px; line-height:34px }
+  dialog,dialog.wide { width:100vw; max-width:100vw; max-height:100dvh; height:100dvh; border-radius:0; margin:0 }
+  .card-dlg { grid-template-columns:minmax(0,1fr) } .card-dlg img { width:150px; margin:0 auto } .offer-form { grid-template-columns:1fr 1fr } .offer-form .vendor,.offer-form .btn { grid-column:1/-1 }
+  .selbar { border-radius:16px } .matrix .who .thumb { display:none } .matrix td:first-child { white-space:normal; min-width:112px; max-width:112px } .matrix .who { max-width:112px } .matrix table { min-width:640px } .matrix input.money { width:80px } td.num .faint { white-space:normal } .game { display:none }
+}
+@media (prefers-reduced-motion:reduce) { * { transition:none!important } }
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <a class="brand" href="#/decks"><svg viewBox="0 0 16 18" aria-hidden="true"><path d="M8 1 15 5v8l-7 4-7-4V5z" fill="var(--accent)"/></svg>Card Wish List</a>
+    <nav class="nav" id="nav" aria-label="Principal"></nav>
+    <p class="credit">Dados e imagens: Lorcast. Não publicado nem aprovado pela Disney ou pela Ravensburger.</p>
+  </aside>
+  <header class="top">
+    <svg class="mobile-brand" viewBox="0 0 16 18" aria-hidden="true"><path d="M8 1 15 5v8l-7 4-7-4V5z" fill="var(--accent)"/></svg>
+    <button class="search-btn" data-act="openSearch"><svg class="i" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>Buscar carta por nome</button>
+    <div class="top-right">
+      <details class="theme" id="theme">
+        <summary class="icon-btn" aria-label="Alterar tema"><svg class="i" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 0 1 0 12z" fill="currentColor"/></svg></summary>
+        <div class="theme-pop" id="themePop"></div>
+      </details>
+      <div class="game"><svg class="i" viewBox="0 0 16 18" style="height:18px"><path d="M8 1 15 5v8l-7 4-7-4V5z"/></svg><span>Disney Lorcana</span></div>
+    </div>
+  </header>
+  <main id="main"></main>
+  <nav class="bottom-nav" id="bnav" aria-label="Principal"></nav>
+</div>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status"></div>
+
+<script>
+/* Protótipo de design: os dados de exemplo ficam em memória. A busca e a importação usam a API real da Lorcast. */
+const API = 'https://api.lorcast.com/v0/cards/search?q=';
+const CDN = 'https://cards.lorcast.io/card/digital/normal/';
+const C = {};
+const mk = (k, id, stamp, n, v, ink, cost, set, no) => { C[k] = { id:k, n, v, ink, cost, set, no, img:`${CDN}${id}.avif?${stamp}` }; };
+mk('mickey','crd_e74ef94562b9440e8dd95ada098728d6',1709690747,'Mickey Mouse','Brave Little Tailor','Ruby',8,'The First Chapter','115');
+mk('maui','crd_407bb2a4ff5c4d46b0e4e76cbc2be949',1709690747,'Maui','Hero to All','Ruby',5,'The First Chapter','114');
+mk('prepared','crd_a7c6d3aa2de6462f8d205d70a8fcc54f',1709690747,'Be Prepared','','Ruby',7,'The First Chapter','128');
+mk('fan','crd_0df4378c1d3d40409014b2502a9926b1',1709690747,'Fan the Flames','','Ruby',1,'The First Chapter','131');
+mk('maleficent','crd_331c3ce2f2a74490acc4b2bec16a0ad9',1755540812,'Maleficent','Monstrous Dragon','Ruby',9,'Fabled','108');
+mk('merlin','crd_760a3c258ef143de8f8e85176c0bfd1d',1709690747,'Merlin','Goat','Amethyst',4,'Rise of the Floodborn','51');
+mk('friends','crd_f9097c53f99d488aa8685b73ea5a9373',1709690747,'Friends on the Other Side','','Amethyst',3,'The First Chapter','64');
+mk('elsa','crd_096f0a6be34a4134aaa682c768cceeec',1755741240,'Elsa','Spirit of Winter','Amethyst',8,'Fabled','43');
+mk('ursula','crd_d7277fc755604989840cc645a4324ba9',1716052430,'Ursula','Sea Witch Queen','Amethyst',7,"Ursula's Return",'58');
+mk('tinker','crd_a77ba07844374c399becfa3d49262642',1755541334,'Tinker Bell','Giant Fairy','Steel',6,'Fabled','188');
+mk('robin','crd_b00a7190a315433ebbd327dd79450960',1755541182,'Robin Hood','Unrivaled Archer','Sapphire',6,'Fabled','162');
+mk('stitch','crd_1135ff76d7504441942b3f9e9edae58d',1755540091,'Stitch','Rock Star','Amber',6,'Fabled','3');
+
+const it = (c, q, o = 0) => ({ c, q, o });
+const S = {
+  lists: [
+    { id:'rubi', name:'Rubi e Ametista', type:'deck', items:[it('mickey',2,2),it('maui',3,1),it('prepared',2,0),it('fan',4,4),it('maleficent',2,0),it('merlin',4,3),it('friends',4,2),it('elsa',1,0),it('ursula',2,1)] },
+    { id:'sabado', name:'Testes de sábado', type:'deck', items:[it('tinker',4,4),it('robin',3,3),it('stitch',2,2)] },
+    { id:'lendarias', name:'Lendárias que faltam', type:'want', from:'rubi', items:[it('maleficent',2),it('elsa',1),it('ursula',1)] },
+  ],
+  vendors: [
+    { id:'bazar', name:'Bazar do Capitão', freight:1850 },
+    { id:'emporio', name:'Empório Arcano', freight:2200 },
+    { id:'grupo', name:'Grupo de trocas do bairro', freight:0 },
+  ],
+  offers: [
+    ['bazar','maui',3100,2],['bazar','prepared',8200,2],['bazar','maleficent',22500,2],['bazar','merlin',750,1],['bazar','friends',1100,2],['bazar','elsa',26000,1],['bazar','ursula',15500,1],
+    ['emporio','maui',3900,2],['emporio','prepared',9500,2],['emporio','maleficent',25900,2],['emporio','merlin',900,1],['emporio','friends',1300,2],['emporio','elsa',29500,1],['emporio','ursula',16900,1],
+    ['grupo','maui',2800,2],['grupo','merlin',600,1],['grupo','friends',900,1],
+  ].map(([v,c,p,q]) => ({ v, c, p, q })),
+  refs: {
+    mickey:[15000,'2026-10-28T19:12'], maui:[3500,'2026-10-28T19:14'], prepared:[9000,'2026-10-12T21:03'], fan:[900,'2026-09-30T20:40'], maleficent:[24000,'2026-11-01T10:22'],
+    merlin:[800,'2026-10-12T21:05'], friends:[1200,'2026-10-12T21:06'], elsa:[28000,'2026-11-01T10:25'], ursula:[16000,'2026-11-01T10:26'], tinker:[7000,'2026-08-19T18:50'], stitch:[6500,'2026-08-19T18:52'],
+  },
+  bundles: [
+    { id:'p1', name:'Tudo que falta no Rubi e Ametista', refFreight:2500, freight:{}, items:[['maui',2],['prepared',2],['maleficent',2],['merlin',1],['friends',2],['elsa',1],['ursula',1]].map(([c,q]) => ({ c, q })) },
+    { id:'p2', name:'Só as lendárias', refFreight:2500, freight:{}, items:[['maleficent',2],['elsa',1],['ursula',1]].map(([c,q]) => ({ c, q })) },
+  ],
+};
+const COLS = [2, 12];
+const UI = { filter:'todas', view:'grade', select:null, bundle:'p1', cols:8, dlg:null, refQ:'' };
+let uid = 0;
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+const brl = c => (c / 100).toLocaleString('pt-BR', { style:'currency', currency:'BRL' });
+const plain = c => c == null ? '' : (c / 100).toLocaleString('pt-BR', { minimumFractionDigits:2 });
+const parse = s => { const n = Number(String(s).replace(/\./g,'').replace(',','.')); return s !== '' && Number.isFinite(n) && n >= 0 ? Math.round(n * 100) : null; };
+const when = iso => new Date(iso).toLocaleString('pt-BR', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' }).replace(',', ' às');
+const full = c => c.v ? `${c.n} - ${c.v}` : c.n;
+const ver = c => c.v || c.set;
+const both = c => [c.v, c.set].filter(Boolean).join(' · ');
+const sub = c => `${c.set} · nº ${c.no}`;
+const list = id => S.lists.find(l => l.id === id);
+const vendor = id => S.vendors.find(v => v.id === id);
+const plural = (n, a, b) => `${n} ${n === 1 ? a : b}`;
+const ICON = {
+  decks:'<rect x="5.5" y="3" width="8" height="11" rx="1"/><path d="M3 12.5V5"/>',
+  listas:'<path d="M3 4h10M3 8h10M3 12h7"/>', comparar:'<path d="M8 2v12M4 14h8M3 4h10M3 4 1.5 9h3zM13 4l-1.5 5h3z"/>',
+  referencias:'<path d="M8.5 2H14v5.5L7.5 14 2 8.5z"/><circle cx="11" cy="5" r=".6"/>', vendedores:'<path d="M2 6.5 3 3h10l1 3.5M3 7v6.5h10V7M2 6.5a2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0M6.5 13.5V10h3v3.5"/>',
+  plus:'<path d="M8 3v10M3 8h10"/>', x:'<path d="m4 4 8 8M12 4l-8 8"/>', grid:'<rect x="2.5" y="2.5" width="4" height="5"/><rect x="9.5" y="2.5" width="4" height="5"/><rect x="2.5" y="9.5" width="4" height="4"/><rect x="9.5" y="9.5" width="4" height="4"/>', rows:'<path d="M2.5 4h11M2.5 8h11M2.5 12h11"/>',
+  down:'<path d="M8 2v8M4.5 7 8 10.5 11.5 7M3 13.5h10"/>', copy:'<rect x="5.5" y="5.5" width="8" height="8" rx="1"/><path d="M10.5 3V2.5h-8v8H3"/>', up:'<path d="M8 11V3M4.5 6 8 2.5 11.5 6M3 13.5h10"/>', image:'<rect x="2" y="3" width="12" height="10" rx="1"/><circle cx="5.5" cy="6.5" r="1"/><path d="m3 12 3.5-3 2 1.5 2.5-2.5 2.5 2.5"/>',
+};
+const icon = n => `<svg class="i" viewBox="0 0 16 16" aria-hidden="true">${ICON[n]}</svg>`;
+const NAV = [['decks','Decks'],['listas','Listas'],['comparar','Comparar'],['referencias','Referências'],['vendedores','Vendedores']];
+
+/* ---------- regras de negócio ---------- */
+const missing = i => Math.max(0, i.q - i.o);
+function summary(l) {
+  const total = l.items.reduce((a, i) => a + i.q, 0);
+  const got = l.items.reduce((a, i) => a + Math.min(i.o, i.q), 0);
+  const miss = total - got;
+  const pending = l.type === 'deck' ? l.items.filter(missing) : l.items;
+  const qtyOf = i => l.type === 'deck' ? missing(i) : i.q;
+  const cost = pending.reduce((a, i) => a + qtyOf(i) * (S.refs[i.c]?.[0] ?? 0), 0);
+  const noRef = pending.filter(i => !S.refs[i.c]).length;
+  const noOffer = pending.filter(i => !S.offers.some(o => o.c === i.c)).length;
+  return { total, got, miss, cost, noRef, noOffer, pct: total ? got / total : 0 };
+}
+function calc(b) {
+  const need = b.items.reduce((a, i) => a + i.q, 0);
+  const refSub = b.items.reduce((a, i) => a + i.q * (S.refs[i.c]?.[0] ?? 0), 0);
+  const noRef = b.items.filter(i => !S.refs[i.c]).length;
+  const rows = S.vendors.map(v => {
+    let sub = 0, covered = 0, refSame = 0;
+    for (const i of b.items) {
+      const o = S.offers.find(x => x.v === v.id && x.c === i.c);
+      const got = Math.min(o?.q ?? 0, i.q);
+      sub += got * (o?.p ?? 0); covered += got; refSame += got * (S.refs[i.c]?.[0] ?? 0);
+    }
+    const freight = b.freight[v.id] ?? v.freight;
+    const total = sub + freight;
+    return { v, sub, covered, need, freight, total, complete: covered === need && need > 0, diff: total - (refSame + b.refFreight) };
+  });
+  const complete = rows.filter(r => r.complete).sort((a, b) => a.total - b.total);
+  return { need, refSub, noRef, refTotal: refSub + b.refFreight, rows, best: complete[0] ?? null };
+}
+const diffText = d => d === 0 ? 'igual à referência' : `${brl(Math.abs(d))} ${d < 0 ? 'abaixo' : 'acima'} da referência`;
+const diffClass = d => d < 0 ? 'good' : d > 0 ? 'bad' : 'muted';
+(() => { // confere os totais de exemplo ao abrir
+  const r = summary(list('rubi')); console.assert(r.total === 24 && r.got === 13 && r.miss === 11, 'totais do deck', r);
+  const c = calc(S.bundles[0]); console.assert(c.best?.v.id === 'bazar' && !c.rows.find(x => x.v.id === 'grupo').complete, 'pacote', c);
+  console.assert(c.best.total === c.best.sub + c.best.freight && c.refTotal === c.refSub + 2500, 'frete nos totais');
+  console.assert(parse('1.234,50') === 123450 && parse('12,5') === 1250 && parse('abc') === null && parse('') === null, 'parse de valores');
+})();
+
+/* ---------- telas ---------- */
+const cardImg = (c, cls = 'thumb') => `<img class="${cls}" src="${esc(c.img)}" alt="" loading="lazy">`;
+const who = c => `<div class="who">${cardImg(c)}<div style="min-width:0"><b>${esc(c.n)}</b><span class="faint">${esc(ver(c))}</span></div></div>`;
+const pips = (l, i) => {
+  const c = C[i.c];
+  const hex = Array.from({ length: i.q }, (_, n) => `<button class="pip ${n < i.o ? 'on' : ''}" data-act="setOwned" data-l="${l.id}" data-c="${esc(i.c)}" data-n="${n + 1}" aria-label="${esc(c.n)}: marcar ${n + 1} de ${i.q} obtidas"><svg viewBox="0 0 16 18"><path d="M8 1 15 5v8l-7 4-7-4V5z"/></svg></button>`).join('');
+  const m = missing(i);
+  return `<div class="pips">${hex}<span class="state">${m ? `falta ${m}` : 'completa'}</span></div>`;
+};
+const coverOf = l => { const c = C[l.items[0]?.c]; return c ? cardImg(c) : '<span class="thumb"></span>'; };
+const costCell = s => `${brl(s.cost)}${s.noRef ? `<br><span class="faint">${plural(s.noRef,'sem referência','sem referência')}</span>` : ''}`;
+function viewDecks() {
+  const decks = S.lists.filter(l => l.type === 'deck');
+  const rows = decks.map(l => {
+    const s = summary(l);
+    return `<tr class="row-link" data-act="go" data-to="#/lista/${l.id}">
+      <td><div class="who">${coverOf(l)}<div style="min-width:0"><a href="#/lista/${l.id}"><b>${esc(l.name)}</b></a><span class="faint">${plural(l.items.length,'carta diferente','cartas diferentes')}</span>
+      <span class="faint only-phone">${s.got} de ${s.total} obtidas · faltam ${s.miss}</span></div></div></td>
+      <td class="num hide-phone">${s.total}</td>
+      <td class="hide-phone" style="width:200px"><span class="track"><i style="width:${s.pct * 100}%"></i></span><span class="faint">${s.got} de ${s.total} obtidas</span></td>
+      <td class="num hide-phone">${s.miss}</td>
+      <td class="num hide-phone">${costCell(s)}</td></tr>`;
+  }).join('');
+  const toBuy = decks.reduce((a, l) => a + summary(l).miss, 0);
+  return `<div class="title-row"><div><h1>Decks</h1><p>${plural(decks.length,'deck','decks')}, ${plural(toBuy,'carta falta','cartas faltam')}</p></div>
+    <div class="actions"><button class="btn" data-act="openImport" data-kind="deck">${icon('up')}Importar</button><button class="btn primary" data-act="newDeck">${icon('plus')}Novo deck</button></div></div>
+  <div class="card"><table><thead><tr><th>Deck</th><th class="num hide-phone">Cartas</th><th class="hide-phone">Progresso</th><th class="num hide-phone">Faltam</th><th class="num hide-phone">Falta, pela referência</th></tr></thead><tbody>${rows || '<tr><td colspan="5"><div class="empty">Nenhum deck ainda. Crie um ou importe de um texto.</div></td></tr>'}</tbody></table></div>`;
+}
+function viewListas() {
+  const lists = S.lists.filter(l => l.type !== 'deck');
+  const rows = lists.map(l => {
+    const s = summary(l), origin = l.from && list(l.from);
+    return `<tr class="row-link" data-act="go" data-to="#/lista/${l.id}">
+      <td><div class="who">${coverOf(l)}<div style="min-width:0"><a href="#/lista/${l.id}"><b>${esc(l.name)}</b></a><span class="faint">${origin ? `de ${esc(origin.name)}` : 'Sem deck de origem'}</span>
+      <span class="faint only-phone">${plural(s.total,'carta','cartas')} · ${brl(s.cost)} pela referência</span></div></div></td>
+      <td class="num hide-phone">${s.total}</td>
+      <td class="num hide-phone">${s.noOffer}</td>
+      <td class="num hide-phone">${costCell(s)}</td></tr>`;
+  }).join('');
+  const total = lists.reduce((a, l) => a + summary(l).total, 0);
+  return `<div class="title-row"><div><h1>Listas</h1><p>${plural(lists.length,'lista','listas')}, ${plural(total,'carta','cartas')}</p></div>
+    <div class="actions"><button class="btn" data-act="openImport" data-kind="want">${icon('up')}Importar</button><button class="btn primary" data-act="newList">${icon('plus')}Nova lista</button></div></div>
+  <div class="card"><table><thead><tr><th>Lista</th><th class="num hide-phone">Cartas</th><th class="num hide-phone">Sem oferta</th><th class="num hide-phone">Total pela referência</th></tr></thead><tbody>${rows || '<tr><td colspan="4"><div class="empty">Nenhuma lista ainda. Crie uma aqui ou a partir de um deck.</div></td></tr>'}</tbody></table></div>`;
+}
+function viewList(id) {
+  const l = list(id);
+  if (!l) return `<h1>Lista não encontrada</h1><p class="muted">Ela pode ter sido apagada. <a class="link-btn" href="#/decks">Voltar aos decks</a></p>`;
+  const s = summary(l), deck = l.type === 'deck';
+  const items = l.items.filter(i => !deck || UI.filter === 'todas' || (UI.filter === 'faltam' ? missing(i) : !missing(i)));
+  const counts = deck ? { todas:l.items.length, faltam:l.items.filter(missing).length, completas:l.items.filter(i => !missing(i)).length } : null;
+  const stats = deck
+    ? `<div class="stat"><span>Obtidas</span><strong>${s.got} <small>de ${s.total}</small></strong><span class="track" style="margin-top:6px"><i style="width:${s.pct * 100}%"></i></span></div>
+       <div class="stat"><span>Faltam</span><strong>${s.miss}</strong></div>
+       <div class="stat"><span>Comprar o que falta, pela referência</span><strong>${brl(s.cost)}</strong><em>${s.noRef ? plural(s.noRef,'carta sem referência fora da conta','cartas sem referência fora da conta') : 'todas com referência'}</em></div>`
+    : `<div class="stat"><span>Cartas</span><strong>${s.total}</strong></div>
+       <div class="stat"><span>Sem oferta</span><strong>${s.noOffer}</strong></div>
+       <div class="stat"><span>Total pela referência</span><strong>${brl(s.cost)}</strong><em>${s.noRef ? plural(s.noRef,'carta sem referência fora da conta','cartas sem referência fora da conta') : 'todas com referência'}</em></div>`;
+  const selecting = UI.select?.list === id;
+  const tiles = items.map(i => {
+    const c = C[i.c], state = deck ? (i.o === 0 ? 'nenhuma' : missing(i) ? 'parcial' : 'completa') : 'want';
+    const cheap = S.offers.filter(o => o.c === i.c).sort((a, b) => a.p - b.p)[0];
+    return `<div class="tile" data-s="${state}">
+      <button class="art" data-act="openCard" data-l="${l.id}" data-c="${esc(i.c)}" aria-label="Ver ${esc(full(c))}">${cardImg(c, '')}<span class="qty">${i.q}x</span></button>
+      ${selecting ? `<input type="checkbox" class="check" data-act="toggleSel" data-c="${esc(i.c)}" ${UI.select.set.has(i.c) ? 'checked' : ''} aria-label="Selecionar ${esc(full(c))}">` : ''}
+      <b title="${esc(c.n)}">${esc(c.n)}</b><span class="faint">${esc(ver(c))}</span>
+      ${deck ? pips(l, i) : `<div class="faint" style="margin-top:6px">${cheap ? `a partir de ${brl(cheap.p)}` : 'sem oferta'}</div>`}</div>`;
+  }).join('');
+  const rows = items.map(i => {
+    const c = C[i.c], ref = S.refs[i.c]?.[0];
+    const cheap = S.offers.filter(o => o.c === i.c).sort((a, b) => a.p - b.p)[0];
+    return `<tr><td><div class="who">${cardImg(c)}<div style="min-width:0"><button class="link-btn" data-act="openCard" data-l="${l.id}" data-c="${esc(i.c)}">${esc(c.n)}</button><span class="faint" style="display:block">${esc(both(c))}</span><span class="faint only-phone">Ref. ${ref != null ? brl(ref) : '—'} · oferta ${cheap ? brl(cheap.p) : '—'}</span></div></div></td>
+      <td class="num"><span class="stepper"><button data-act="qty" data-l="${l.id}" data-c="${esc(i.c)}" data-d="-1" aria-label="Diminuir quantidade de ${esc(c.n)}">−</button><output>${i.q}</output><button data-act="qty" data-l="${l.id}" data-c="${esc(i.c)}" data-d="1" aria-label="Aumentar quantidade de ${esc(c.n)}">+</button></span></td>
+      ${deck ? `<td class="hide-phone">${pips(l, i)}</td>` : ''}
+      <td class="num hide-phone">${ref != null ? brl(ref) : '<span class="faint">—</span>'}</td>
+      <td class="num hide-phone">${cheap ? `${brl(cheap.p)}<br><span class="faint">${esc(vendor(cheap.v).name)}</span>` : '<span class="faint">—</span>'}</td></tr>`;
+  }).join('');
+  const emptyMsg = l.items.length ? 'Nenhuma carta neste filtro.' : 'Lista vazia. Busque uma carta ou importe de um texto.';
+  return `<div class="card">
+    <div class="obj">${l.items[0] ? cardImg(C[l.items[0].c], 'cover') : '<span class="cover"></span>'}
+      <div class="id"><h1>${esc(l.name)}</h1><p>${deck ? 'Deck' : 'Lista'} · ${plural(l.items.length,'carta diferente','cartas diferentes')}${l.from && list(l.from) ? ` · criada de <a class="link-btn" style="font-weight:400" href="#/lista/${l.from}">${esc(list(l.from).name)}</a>` : ''}</p></div>
+      <div class="actions">
+        <button class="btn" data-act="editList" data-l="${l.id}">Editar</button>
+        <button class="btn" data-act="openImport" data-l="${l.id}">${icon('up')}Importar</button>
+        <button class="btn" data-act="openExport" data-l="${l.id}">${icon('image')}Exportar imagem</button>
+        ${deck ? `<button class="btn primary" data-act="openCreateList" data-l="${l.id}" ${l.items.length ? '' : 'disabled title="Deck vazio"'}>Criar lista</button>` : ''}
+      </div></div>
+    <div class="stats">${stats}</div></div>
+  ${deck ? `<div class="tabs" role="tablist">${['todas','faltam','completas'].map(f => `<button role="tab" aria-selected="${UI.filter === f}" data-act="filter" data-f="${f}">${f[0].toUpperCase() + f.slice(1)} (${counts[f]})</button>`).join('')}</div>` : ''}
+  <div class="toolbar"><div class="seg" role="group" aria-label="Visualização"><button aria-pressed="${UI.view === 'grade'}" data-act="view" data-v="grade">${icon('grid')}Grade</button><button aria-pressed="${UI.view === 'tabela'}" data-act="view" data-v="tabela">${icon('rows')}Tabela</button></div>
+    <div class="actions">${deck ? `<button class="btn text" data-act="toggleSelect" data-l="${l.id}">${selecting ? 'Cancelar seleção' : 'Selecionar cartas'}</button>` : ''}<button class="btn" data-act="openSearch" data-l="${l.id}">${icon('plus')}Adicionar carta</button></div></div>
+  ${!items.length ? `<div class="empty">${emptyMsg}</div>` : UI.view === 'grade' ? `<div class="grid">${tiles}</div>` : `<div class="card"><table><thead><tr><th>Carta</th><th class="num">Quantidade</th>${deck ? '<th class="hide-phone">Obtidas</th>' : ''}<th class="num hide-phone">Referência</th><th class="num hide-phone">Melhor oferta</th></tr></thead><tbody>${rows}</tbody></table></div>`}
+  ${selecting ? `<div class="selbar"><span>${plural(UI.select.set.size,'carta selecionada','cartas selecionadas')}</span><button class="btn primary" data-act="openCreateList" data-l="${l.id}" ${UI.select.set.size ? '' : 'disabled'}>Criar lista</button></div>` : ''}`;
+}
+function viewCompare() {
+  const b = S.bundles.find(x => x.id === UI.bundle) ?? S.bundles[0];
+  const head = `<div class="title-row"><div><h1>Comparar preços</h1></div><div class="actions"><button class="btn primary" data-act="newBundle">${icon('plus')}Novo pacote</button></div></div>`;
+  if (!b) return `${head}<div class="empty">Nenhum pacote ainda. Crie um a partir de uma lista.</div>`;
+  const k = calc(b);
+  const offered = k.rows.filter(r => r.covered > 0).sort((a, x) => x.covered - a.covered || a.total - x.total);
+  const max = Math.max(k.refTotal, ...offered.map(r => r.total), 1);
+  const answer = k.best
+    ? `<span>Mais barato, frete incluso</span><strong>${brl(k.best.total)}</strong><h2>${esc(k.best.v.name)}</h2><p class="${diffClass(k.best.diff)}" style="margin-top:4px">${diffText(k.best.diff)}</p>`
+    : `<span>Mais barato, frete incluso</span><h2 style="margin-top:6px">Nenhum vendedor cobre o pacote inteiro</h2><p class="muted" style="margin-top:4px">Registre mais ofertas para comparar um total completo.</p>`;
+  const barRow = (name, total, cls, note) => `<div class="bar-row"><span title="${esc(name)}">${esc(name)}</span><div class="bar"><i class="${cls}" style="width:${total / max * 100}%"></i><u style="left:${k.refTotal / max * 100}%"></u></div><span class="num">${brl(total)}${note ? `<br><span class="faint">${note}</span>` : ''}</span></div>`;
+  const bars = barRow('Referência', k.refTotal, '') + offered.map(r => barRow(r.v.name, r.total, r === k.best ? 'top' : r.complete ? '' : 'partial', r.complete ? '' : `${r.covered} de ${r.need} cartas`)).join('');
+  const rows = b.items.map(i => {
+    const c = C[i.c], ref = S.refs[i.c]?.[0];
+    const prices = S.offers.filter(o => o.c === i.c).map(o => o.p);
+    const low = prices.length ? Math.min(...prices) : null;
+    const cells = S.vendors.map(v => {
+      const o = S.offers.find(x => x.v === v.id && x.c === i.c);
+      if (!o) return `<td class="num"><span class="faint">—</span></td>`;
+      const pct = ref ? Math.round((o.p - ref) / ref * 1000) / 10 : null;
+      const short = o.q < i.q ? `<br><span class="pill warn">só ${o.q} de ${i.q}</span>` : '';
+      return `<td class="num"><span class="${o.p === low ? 'best' : ''}">${brl(o.p)}</span><br><span class="faint">${pct == null ? 'sem referência' : `${pct > 0 ? '+' : ''}${pct.toLocaleString('pt-BR')}%`}</span>${short}</td>`;
+    }).join('');
+    return `<tr><td><div class="who">${cardImg(c)}<div style="min-width:0"><button class="link-btn" style="text-decoration:none" data-act="openCard" data-c="${esc(i.c)}">${esc(c.n)}</button><span class="faint" style="display:block">${i.q}x · ${esc(ver(c))}</span></div></div></td>
+      <td class="num">${ref != null ? brl(ref) : '<span class="faint">—</span>'}</td>${cells}</tr>`;
+  }).join('');
+  const tf = (label, ref, fn, cls = '') => `<tr class="${cls}"><td>${label}</td><td class="num">${ref}</td>${k.rows.map(r => `<td class="num">${fn(r)}</td>`).join('')}</tr>`;
+  const ths = S.vendors.map(v => `<th class="num">${esc(v.name)}</th>`).join('');
+  return `${head}
+  <div class="tabs" role="tablist">${S.bundles.map(x => `<button role="tab" aria-selected="${x.id === b.id}" data-act="bundle" data-b="${x.id}">${esc(x.name)}</button>`).join('')}</div>
+  <div class="split"><div class="card answer">${answer}</div><div class="card"><div class="bars">${bars}</div>${k.noRef ? `<p class="faint" style="margin-top:12px">${plural(k.noRef,'carta sem referência fora','cartas sem referência fora')} do total de referência.</p>` : ''}</div></div>
+  <div class="card"><div class="title-row" style="margin-bottom:14px"><h2>${plural(k.need,'carta','cartas')} no pacote</h2><div class="actions"><button class="btn text" data-act="openSearch" data-b="${b.id}">${icon('plus')}Adicionar carta</button><button class="btn text danger" data-act="deleteBundle" data-b="${b.id}">Apagar pacote</button></div></div>
+    <div class="matrix"><table><thead><tr><th>Carta</th><th class="num">Referência</th>${ths}</tr></thead><tbody>${rows}</tbody><tfoot>
+    ${tf('Subtotal', brl(k.refSub), r => r.covered ? brl(r.sub) : '<span class="faint">—</span>')}
+    ${tf('Frete', `<input class="field money" inputmode="decimal" aria-label="Frete da referência" data-chg="refFreight" data-b="${b.id}" data-fid="rf${b.id}" value="${plain(b.refFreight)}">`, r => `<input class="field money" inputmode="decimal" aria-label="Frete de ${esc(r.v.name)}" data-chg="freight" data-b="${b.id}" data-v="${r.v.id}" data-fid="f${b.id}${r.v.id}" value="${plain(r.freight)}">`)}
+    ${tf('Total', brl(k.refTotal), r => r.covered ? `<span class="${r === k.best ? 'best' : ''}">${brl(r.total)}</span>` : '<span class="faint">—</span>', 'total')}
+    ${tf('Contra a referência <span class="faint" style="display:block">mesmas cartas</span>', '<span class="faint">—</span>', r => r.covered ? `<span class="${diffClass(r.diff)}">${r.diff > 0 ? '+' : r.diff < 0 ? '−' : ''}${brl(Math.abs(r.diff))}</span>` : '<span class="faint">—</span>')}
+    ${tf('Cobertura', `${k.need} de ${k.need}`, r => r.complete ? `${r.covered} de ${r.need}` : `<span class="pill warn">${r.covered} de ${r.need}</span>`)}
+    </tfoot></table></div></div>`;
+}
+function viewRefs() {
+  const ids = [...new Set([...S.lists.flatMap(l => l.items.map(i => i.c)), ...Object.keys(S.refs)])].filter(id => C[id]);
+  const q = UI.refQ.toLowerCase();
+  const shown = ids.filter(id => full(C[id]).toLowerCase().includes(q));
+  const without = ids.filter(id => !S.refs[id]).length;
+  const rows = shown.map(id => {
+    const c = C[id], r = S.refs[id];
+    return `<tr><td>${who(c)}<span class="faint only-phone" style="margin-left:56px">${r ? `Alterado em ${when(r[1])}` : 'Sem valor'}</span></td>
+      <td class="num"><input class="field money" inputmode="decimal" placeholder="—" aria-label="Valor de referência de ${esc(full(c))}" data-chg="ref" data-c="${esc(id)}" data-fid="r${esc(id)}" value="${r ? plain(r[0]) : ''}"></td>
+      <td class="num hide-phone">${r ? when(r[1]) : '<span class="faint">—</span>'}</td></tr>`;
+  }).join('');
+  return `<div class="title-row"><div><h1>Valores de referência</h1><p>${plural(ids.length - without,'carta com valor','cartas com valor')}, ${plural(without,'sem valor','sem valor')}</p></div></div>
+  <input class="field" style="max-width:320px" type="search" placeholder="Filtrar por nome" aria-label="Filtrar por nome" data-inp="refQ" data-fid="refQ" value="${esc(UI.refQ)}">
+  <div class="card" style="max-width:860px"><table><thead><tr><th>Carta</th><th class="num">Valor (R$)</th><th class="num hide-phone">Última alteração</th></tr></thead><tbody>${rows || '<tr><td colspan="3"><div class="empty">Nenhuma carta com esse nome.</div></td></tr>'}</tbody></table></div>`;
+}
+function viewVendors() {
+  const rows = S.vendors.map(v => {
+    const off = S.offers.filter(o => o.v === v.id);
+    return `<tr><td><b style="font-weight:500">${esc(v.name)}</b><span class="faint only-phone">Frete ${brl(v.freight)} · ${plural(off.length,'oferta','ofertas')}</span></td><td class="num hide-phone">${brl(v.freight)}</td><td class="num hide-phone">${off.length}</td>
+      <td class="num"><button class="btn text" data-act="editVendor" data-v="${v.id}">Editar</button></td></tr>`;
+  }).join('');
+  const need = new Map();
+  for (const l of S.lists) for (const i of l.items) { const m = l.type === 'deck' ? missing(i) : 0; if (m) need.set(i.c, (need.get(i.c) ?? 0) + m); }
+  const miss = [...need].sort((a, b) => S.offers.filter(o => o.c === a[0]).length - S.offers.filter(o => o.c === b[0]).length).map(([id, q]) => {
+    const off = S.offers.filter(o => o.c === id).sort((a, b) => a.p - b.p), c = C[id];
+    return `<tr><td><div class="who">${cardImg(c)}<div style="min-width:0"><button class="link-btn" style="text-decoration:none" data-act="openCard" data-c="${esc(id)}">${esc(c.n)}</button><span class="faint" style="display:block">${esc(ver(c))}</span><span class="faint only-phone">faltam ${q} · ${plural(off.length,'oferta','ofertas')}</span></div></div></td><td class="num hide-phone">${q}</td><td class="num">${off.length ? `${brl(off[0].p)}<br><span class="faint">${esc(vendor(off[0].v).name)}</span>` : '<span class="pill warn">sem oferta</span>'}</td><td class="num hide-phone"><button class="btn text" data-act="openCard" data-c="${esc(id)}">${off.length > 1 ? `${off.length} ofertas` : off.length ? '1 oferta' : 'Registrar'}</button></td></tr>`;
+  }).join('');
+  return `<div class="title-row"><div><h1>Vendedores</h1><p>${plural(S.vendors.length,'vendedor','vendedores')}, ${plural(S.offers.length,'oferta registrada','ofertas registradas')}</p></div><div class="actions"><button class="btn primary" data-act="editVendor">${icon('plus')}Novo vendedor</button></div></div>
+  <div class="split" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">
+    <div class="card"><h2 style="margin-bottom:12px">Onde comprar o que falta</h2><table><thead><tr><th>Carta</th><th class="num hide-phone">Faltam</th><th class="num">Menor oferta</th><th class="hide-phone"><span class="visually-hidden">Ações</span></th></tr></thead><tbody>${miss || '<tr><td colspan="4"><div class="empty">Nada faltando nos decks.</div></td></tr>'}</tbody></table></div>
+    <div class="card"><h2 style="margin-bottom:12px">Locais de compra</h2><table><thead><tr><th>Vendedor</th><th class="num hide-phone">Frete padrão</th><th class="num hide-phone">Ofertas</th><th><span class="visually-hidden">Ações</span></th></tr></thead><tbody>${rows || '<tr><td colspan="4"><div class="empty">Nenhum vendedor ainda.</div></td></tr>'}</tbody></table></div>
+  </div>`;
+}
+
+/* ---------- diálogos ---------- */
+const head = t => `<div class="dlg-head"><h2>${esc(t)}</h2><button class="icon-btn" data-act="closeDlg" aria-label="Fechar">${icon('x')}</button></div>`;
+const optionGroup = (label, items, prefix, sel) => items.length ? `<optgroup label="${label}">${items.map(x => `<option value="${prefix}:${x.id}" ${sel === `${prefix}:${x.id}` ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</optgroup>` : '';
+const targetOptions = sel => optionGroup('Decks', S.lists.filter(l => l.type === 'deck'), 'l', sel) + optionGroup('Listas', S.lists.filter(l => l.type !== 'deck'), 'l', sel) + optionGroup('Pacotes', S.bundles, 'b', sel);
+const DLG = {
+  createList: d => {
+    const l = list(d.l), src = listSources(l, d.sel), chosen = src[d.source];
+    return `${head('Criar lista')}<form class="dlg-body" data-sub="createList">
+      <label class="lab">Nome da lista<input class="field" name="name" required pattern=".*[^ ].*" data-inp="createName" data-fid="createName" value="${esc(d.name)}"></label>
+      <fieldset class="sources"><legend>Cartas de ${esc(l.name)}</legend>
+        ${Object.entries(src).map(([k, o]) => `<label class="source ${o.count ? '' : 'off'}"><input type="radio" name="source" value="${k}" data-chg="createSource" data-fid="src-${k}" ${d.source === k ? 'checked' : ''} ${o.count ? '' : 'disabled'}><span>${o.label}</span><span class="muted">${plural(o.count,'carta','cartas')}</span></label>`).join('')}
+      </fieldset>
+      <div class="dlg-foot"><button class="btn primary" ${chosen.count ? '' : 'disabled'}>Criar lista com ${plural(chosen.count,'carta','cartas')}</button></div></form>`;
+  },
+  search: d => `${head('Adicionar carta')}<div class="dlg-body">
+    <label class="lab">Nome da carta<input class="field" type="search" autofocus data-inp="searchQ" data-fid="searchQ" value="${esc(d.q)}" placeholder="Elsa, Be Prepared, Maui"></label>
+    <label class="lab">Adicionar em<select class="field" data-chg="target">${targetOptions(d.target)}</select></label>
+    <div id="results">${resultsHtml(d)}</div></div>`,
+  card: d => {
+    const c = C[d.c], l = d.l && list(d.l), i = l?.items.find(x => x.c === d.c), r = S.refs[d.c];
+    const off = S.offers.filter(o => o.c === d.c).sort((a, b) => a.p - b.p);
+    return `${head(full(c))}<div class="dlg-body"><div class="card-dlg"><div>${cardImg(c, '')}<p class="faint" style="margin-top:8px">${esc(sub(c))}</p></div><div style="min-width:0;display:flex;flex-direction:column;gap:16px">
+      ${i ? `<div><div class="kv"><span>Quantidade</span><span class="stepper"><button data-act="qty" data-l="${l.id}" data-c="${esc(d.c)}" data-d="-1" aria-label="Diminuir">−</button><output>${i.q}</output><button data-act="qty" data-l="${l.id}" data-c="${esc(d.c)}" data-d="1" aria-label="Aumentar">+</button></span></div>
+        ${l.type === 'deck' ? `<div class="kv"><span>Obtidas</span>${pips(l, i)}</div>` : ''}</div>` : ''}
+      <div class="kv"><span>Referência${r ? `<br><span class="faint">alterada em ${when(r[1])}</span>` : ''}</span><input class="field money" inputmode="decimal" placeholder="—" aria-label="Valor de referência" data-chg="ref" data-c="${esc(d.c)}" data-fid="dr" value="${r ? plain(r[0]) : ''}"></div>
+      <div><h2 style="margin-bottom:6px">Onde comprar</h2>
+        ${off.map(o => { const dd = r ? o.p - r[0] : null; return `<div class="res"><div class="who"><div><b>${esc(vendor(o.v).name)}</b><span class="faint">quero ${o.q}${dd != null ? ` · ${dd === 0 ? 'igual à referência' : `${dd > 0 ? '+' : '−'}${brl(Math.abs(dd))} da referência`}` : ''}</span></div></div><span>${brl(o.p)}</span><button class="icon-btn" data-act="delOffer" data-c="${esc(d.c)}" data-v="${o.v}" aria-label="Remover oferta de ${esc(vendor(o.v).name)}">${icon('x')}</button></div>`; }).join('') || '<div class="empty">Nenhuma oferta para esta carta.</div>'}
+        <form class="offer-form" data-sub="offer" data-c="${esc(d.c)}" style="margin-top:12px">
+          <label class="lab vendor">Local<select class="field" name="v" required>${S.vendors.map(v => `<option value="${v.id}">${esc(v.name)}</option>`).join('')}</select></label>
+          <label class="lab">Valor (R$)<input class="field" name="p" inputmode="decimal" required placeholder="0,00"></label>
+          <label class="lab">Quero<input class="field" name="q" type="number" min="1" value="${i ? Math.max(missing(i), 1) : 1}" required></label>
+          <button class="btn">Salvar oferta</button></form></div>
+      ${l ? `<button class="btn text danger" style="align-self:flex-start" data-act="removeCard" data-l="${l.id}" data-c="${esc(d.c)}">Remover de ${esc(l.name)}</button>` : ''}
+    </div></div></div>`;
+  },
+  import: d => `${head(d.kind === 'deck' ? 'Importar deck' : 'Importar lista')}<div class="dlg-body">
+    ${d.lines ? `${d.running ? '<p class="muted" role="status">Procurando as cartas…</p>' : `<p class="muted">${d.lines.filter(x => x.card).length} de ${d.lines.length} linhas prontas para importar</p>`}
+      <div>${d.lines.map((x, n) => importLine(x, n)).join('')}</div>
+      <label class="lab">Adicionar em<select class="field" data-chg="importTarget">${S.lists.filter(l => (l.type === 'deck') === (d.kind === 'deck')).map(l => `<option value="${l.id}" ${d.target === l.id ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}<option value="" ${d.target ? '' : 'selected'}>${d.kind === 'deck' ? 'Novo deck' : 'Nova lista'}</option></select></label>
+      ${d.target ? '' : `<label class="lab">${d.kind === 'deck' ? 'Nome do novo deck' : 'Nome da nova lista'}<input class="field" data-inp="importName" data-fid="importName" value="${esc(d.name)}"></label>`}
+      <div class="dlg-foot"><button class="btn" data-act="importBack">Voltar</button><button class="btn primary" data-act="importSave" ${d.running || !d.lines.some(x => x.card) ? 'disabled' : ''}>Importar ${plural(d.lines.filter(x => x.card).reduce((a, x) => a + x.q, 0),'carta','cartas')}</button></div>`
+    : `<label class="lab">Uma carta por linha<textarea class="field" rows="9" data-inp="importText" data-fid="importText" placeholder="4 Mickey Mouse - Brave Little Tailor">${esc(d.text)}</textarea></label>
+      <div class="dlg-foot"><button class="btn primary" data-act="importRun" ${d.text.trim() ? '' : 'disabled'}>Revisar</button></div>`}</div>`,
+  export: d => {
+    const l = list(d.l), n = l.items.reduce((a, i) => a + i.q, 0);
+    return `${head('Gerar imagem')}<div class="dlg-body">
+      <div class="cols" role="group" aria-label="Colunas da grade">Colunas: <button data-act="cols" data-d="-1" aria-label="Menos colunas" ${UI.cols <= COLS[0] ? 'disabled' : ''}>−</button><output>${UI.cols}</output><button data-act="cols" data-d="1" aria-label="Mais colunas" ${UI.cols >= COLS[1] ? 'disabled' : ''}>+</button></div>
+      <div class="sheet"><div class="sheet-grid" style="--cols:${UI.cols};grid-template-columns:repeat(${UI.cols},minmax(0,1fr))">${l.items.map(i => `<div><img src="${esc(C[i.c].img)}" alt="${i.q} de ${esc(full(C[i.c]))}" loading="lazy"><span class="qty">${i.q}x</span></div>`).join('') || '<p style="color:#fff">Lista vazia.</p>'}</div></div>
+      <div class="export-actions"><button class="btn primary" data-act="exportDo">${icon('down')}Baixar PNG</button><button class="btn" data-act="exportDo">${icon('copy')}Copiar imagem</button></div>
+    </div>`;
+  },
+  form: d => `${head(d.title)}<form class="dlg-body" data-sub="${d.kind}" data-id="${esc(d.id ?? '')}">${d.body}<div class="dlg-foot">${d.danger ? `<button type="button" class="btn text danger" data-act="${d.danger.act}" data-id="${esc(d.id)}" style="margin-right:auto">${esc(d.danger.label)}</button>` : ''}<button class="btn primary">${esc(d.submit)}</button></div></form>`,
+};
+function importLine(x, n) {
+  if (x.status === 'pending') return `<div class="res"><span class="muted">${x.q}x ${esc(x.raw)}</span></div>`;
+  if (x.card && !x.options) return `<div class="res"><div class="who">${cardImg(x.card)}<div><b>${x.q}x ${esc(full(x.card))}</b><span class="faint">${esc(x.card.set)}</span></div></div><span class="pill">encontrada</span></div>`;
+  if (x.options) return `<div class="res"><div style="flex:1;min-width:0"><b style="font-weight:500">${x.q}x ${esc(x.raw)}</b><select class="field" style="margin-top:6px" aria-label="Versão de ${esc(x.raw)}" data-chg="importPick" data-n="${n}">${x.options.map((c, i) => `<option value="${i}" ${x.card === c ? 'selected' : ''}>${esc(full(c))} (${esc(c.set)})</option>`).join('')}</select></div><span class="pill warn">escolha a versão</span></div>`;
+  return `<div class="res"><div style="flex:1;min-width:0"><label class="lab">${x.status === 'error' ? 'Não foi possível buscar' : 'Não encontrada'}<input class="field" data-chg="importFix" data-n="${n}" aria-label="Corrigir ${esc(x.raw)}" value="${esc(x.raw)}"></label></div><button class="btn text" data-act="importDrop" data-n="${n}">Descartar</button></div>`;
+}
+function resultsHtml(d) {
+  if (d.error) return `<div class="empty">A busca não respondeu. <button class="link-btn" data-act="retrySearch">Tentar de novo</button></div>`;
+  if (d.loading) return `<p class="muted" role="status">Buscando…</p>`;
+  if (!d.q.trim()) return '';
+  if (!d.results?.length) return `<div class="empty">Nenhuma carta com "${esc(d.q)}".</div>`;
+  return d.results.slice(0, 30).map(c => `<div class="res"><div class="who">${cardImg(c)}<div style="min-width:0"><b>${esc(c.n)}</b><span class="faint">${esc(both(c))} · custo ${esc(c.cost ?? '—')}</span></div></div><button class="btn" data-act="addCard" data-c="${esc(c.id)}">${icon('plus')}Adicionar</button></div>`).join('');
+}
+const fromApi = c => (C[c.id] ??= { id:c.id, n:c.name, v:c.version ?? '', ink:c.ink, cost:c.cost, set:c.set?.name ?? '', no:c.collector_number, img:c.image_uris?.digital?.normal ?? '' });
+const cache = new Map();
+async function apiSearch(q) {
+  if (cache.has(q)) return cache.get(q);
+  const r = await fetch(API + encodeURIComponent(q));
+  if (!r.ok) throw new Error(r.status);
+  const out = ((await r.json()).results ?? []).map(fromApi);
+  cache.set(q, out);
+  return out;
+}
+let searchTimer, searchSeq = 0;
+function runSearch(d) {
+  clearTimeout(searchTimer);
+  const seq = ++searchSeq;
+  d.error = false;
+  if (!d.q.trim()) { d.results = []; d.loading = false; return paintResults(d); }
+  d.loading = true; paintResults(d);
+  searchTimer = setTimeout(async () => {
+    try { const res = await apiSearch(d.q.trim()); if (seq === searchSeq) { d.results = res; d.loading = false; } }
+    catch { if (seq === searchSeq) { d.error = true; d.loading = false; } }
+    if (seq === searchSeq) paintResults(d);
+  }, 300);
+}
+const paintResults = d => { const el = document.getElementById('results'); if (el) el.innerHTML = resultsHtml(d); };
+const norm = s => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+async function resolveLine(x) {
+  try {
+    const res = await apiSearch(x.raw.replace(/\s+-\s+/, ' '));
+    const exact = res.filter(c => norm(full(c)) === norm(x.raw));
+    if (exact.length >= 1 || res.length === 1) { x.card = exact[0] ?? res[0]; x.options = exact.length > 1 ? exact : null; x.status = 'found'; }
+    else if (res.length > 1) { x.options = res.slice(0, 12); x.card = res[0]; x.status = 'ambiguous'; }
+    else { x.card = null; x.options = null; x.status = 'missing'; }
+  } catch { x.card = null; x.options = null; x.status = 'error'; }
+}
+async function runImport(d) {
+  d.lines = d.text.split('\n').map(s => s.trim()).filter(Boolean).map(s => { const m = s.match(/^(\d+)\s*x?\s+(.+)$/i); return { q: m ? Number(m[1]) : 1, raw: m ? m[2].trim() : s, status:'pending', card:null, options:null }; });
+  d.running = true; render();
+  for (const x of d.lines) { // uma busca por vez, com o intervalo pedido pela Lorcast
+    if (UI.dlg !== d) return;
+    await resolveLine(x); render();
+    await new Promise(r => setTimeout(r, 100));
+  }
+  d.running = false; render();
+}
+function addToList(l, cardId, q) { const i = l.items.find(x => x.c === cardId); if (i) i.q += q; else l.items.push(it(cardId, q)); }
+function listSources(l, sel) {
+  const pack = (label, name, items) => ({ label, name:`${name}: ${l.name}`, items, count:items.reduce((a, x) => a + x[1], 0) });
+  return {
+    faltam: pack('Só as cartas que faltam', 'Faltam', l.items.filter(missing).map(i => [i.c, missing(i)])),
+    todas: pack('Todas as cartas do deck', 'Todas', l.items.map(i => [i.c, i.q])),
+    ...(sel ? { sel: pack('Cartas selecionadas', 'Seleção', l.items.filter(i => sel.has(i.c)).map(i => [i.c, missing(i) || i.q])) } : {}),
+  };
+}
+function makeWant(from, items, name) {
+  const w = { id:'l' + (++uid), name, type:'want', from:from.id, items:items.map(([c, q]) => it(c, q)) };
+  S.lists.push(w); UI.select = null; UI.filter = 'todas'; location.hash = `#/lista/${w.id}`;
+  toast(`Lista criada com ${plural(items.reduce((a, x) => a + x[1], 0),'carta','cartas')}`);
+}
+
+/* ---------- ações ---------- */
+const ACT = {
+  go: e => { if (!e.target.closest('a,button,input')) location.hash = e.el.dataset.to; },
+  filter: e => { UI.filter = e.el.dataset.f; render(); }, view: e => { UI.view = e.el.dataset.v; render(); },
+  bundle: e => { UI.bundle = e.el.dataset.b; render(); }, closeDlg: () => openDlg(null),
+  setOwned: e => { const { l, c, n } = e.el.dataset, i = list(l).items.find(x => x.c === c); i.o = i.o === +n ? +n - 1 : +n; render(); },
+  qty: e => { const { l, c, d } = e.el.dataset, L = list(l), i = L.items.find(x => x.c === c); i.q = Math.max(1, i.q + +d); i.o = Math.min(i.o, i.q); render(); },
+  openCard: e => openDlg({ type:'card', c:e.el.dataset.c, l:e.el.dataset.l }),
+  removeCard: e => { const { l, c } = e.el.dataset, L = list(l); if (confirm(`Remover ${full(C[c])} de ${L.name}?`)) { L.items = L.items.filter(i => i.c !== c); openDlg(null); } },
+  delOffer: e => { const { c, v } = e.el.dataset; S.offers = S.offers.filter(o => !(o.c === c && o.v === v)); render(); },
+  openSearch: e => { const { l, b } = e.el.dataset; const cur = location.hash.match(/lista\/([^/]+)/)?.[1]; openDlg({ type:'search', q:'', results:[], target: b ? 'b:' + b : l ? 'l:' + l : cur ? 'l:' + cur : 'l:' + (S.lists[0]?.id ?? '') }); },
+  retrySearch: () => runSearch(UI.dlg),
+  addCard: e => {
+    const d = UI.dlg, [k, id] = d.target.split(':'), cid = e.el.dataset.c;
+    if (k === 'l' && list(id)) addToList(list(id), cid, 1);
+    else if (k === 'b') { const b = S.bundles.find(x => x.id === id), i = b.items.find(x => x.c === cid); if (i) i.q++; else b.items.push({ c:cid, q:1 }); }
+    toast(`${full(C[cid])} adicionada`); render();
+  },
+  openImport: e => { const t = e.el.dataset.l, kind = t ? (list(t).type === 'deck' ? 'deck' : 'want') : e.el.dataset.kind; openDlg({ type:'import', kind, text:'', target:t ?? '', name: kind === 'deck' ? 'Deck importado' : 'Lista importada', lines:null }); },
+  importRun: () => runImport(UI.dlg), importBack: () => { UI.dlg.lines = null; UI.dlg.running = false; render(); },
+  importDrop: e => { UI.dlg.lines.splice(+e.el.dataset.n, 1); render(); },
+  importSave: () => {
+    const d = UI.dlg; let l = d.target && list(d.target);
+    if (!l) { l = { id:'l' + (++uid), name:d.name.trim() || (d.kind === 'deck' ? 'Deck importado' : 'Lista importada'), type:d.kind, items:[] }; S.lists.push(l); }
+    for (const x of d.lines) if (x.card) addToList(l, x.card.id, x.q);
+    openDlg(null); location.hash = `#/lista/${l.id}`;
+  },
+  openExport: e => openDlg({ type:'export', l:e.el.dataset.l }, 'wide'),
+  cols: e => { UI.cols = Math.min(COLS[1], Math.max(COLS[0], UI.cols + +e.el.dataset.d)); render(); },
+  exportDo: () => toast('No protótipo este botão não gera o arquivo: falta o proxy de imagens (RNF-02)'),
+  openCreateList: e => {
+    const l = list(e.el.dataset.l), sel = UI.select?.list === l.id && UI.select.set.size ? new Set(UI.select.set) : null;
+    const src = listSources(l, sel), source = sel ? 'sel' : src.faltam.count ? 'faltam' : 'todas';
+    openDlg({ type:'createList', l:l.id, sel, source, name:src[source].name, edited:false });
+  },
+  toggleSelect: e => { const id = e.el.dataset.l; UI.select = UI.select?.list === id ? null : { list:id, set:new Set() }; UI.view = 'grade'; render(); },
+  toggleSel: e => { const { c } = e.el.dataset; UI.select.set.has(c) ? UI.select.set.delete(c) : UI.select.set.add(c); render(); },
+
+  newDeck: () => openDlg({ type:'form', kind:'list', title:'Novo deck', submit:'Criar deck', body:'<input type="hidden" name="type" value="deck"><label class="lab">Nome<input class="field" name="name" required autofocus></label>' }),
+  newList: () => openDlg({ type:'form', kind:'list', title:'Nova lista', submit:'Criar lista', body:'<input type="hidden" name="type" value="want"><label class="lab">Nome<input class="field" name="name" required autofocus></label>' }),
+  editList: e => { const l = list(e.el.dataset.l), deck = l.type === 'deck'; openDlg({ type:'form', kind:'list', id:l.id, title:deck ? 'Editar deck' : 'Editar lista', submit:'Salvar', danger:{ act:'deleteList', label:deck ? 'Apagar deck' : 'Apagar lista' }, body:`<label class="lab">Nome<input class="field" name="name" required value="${esc(l.name)}"></label>` }); },
+  deleteList: e => { const l = list(e.el.dataset.id), deck = l.type === 'deck'; if (confirm(`Apagar ${deck ? 'o deck' : 'a lista'} "${l.name}"? Essa ação não pode ser desfeita.`)) { S.lists = S.lists.filter(x => x !== l); openDlg(null); location.hash = deck ? '#/decks' : '#/listas'; } },
+  editVendor: e => { const v = vendor(e.el.dataset.v); openDlg({ type:'form', kind:'vendor', id:v?.id, title:v ? 'Editar vendedor' : 'Novo vendedor', submit:'Salvar', danger: v && { act:'deleteVendor', label:'Apagar vendedor' }, body:`<label class="lab">Nome<input class="field" name="name" required value="${esc(v?.name)}"></label><label class="lab">Frete padrão (R$)<input class="field" name="freight" inputmode="decimal" value="${plain(v?.freight ?? 0)}"></label>` }); },
+  deleteVendor: e => { const v = vendor(e.el.dataset.id), n = S.offers.filter(o => o.v === v.id).length; if (confirm(`Apagar "${v.name}" e ${plural(n,'oferta','ofertas')}?`)) { S.vendors = S.vendors.filter(x => x !== v); S.offers = S.offers.filter(o => o.v !== v.id); openDlg(null); } },
+  newBundle: () => openDlg({ type:'form', kind:'bundle', title:'Novo pacote', submit:'Criar pacote', body:`<label class="lab">Nome<input class="field" name="name" required></label><label class="lab">Cartas iniciais<select class="field" name="from"><option value="">Nenhuma</option>${S.lists.map(l => `<option value="${l.id}">${l.type === 'deck' ? 'O que falta em' : 'Tudo de'} ${esc(l.name)}</option>`).join('')}</select></label>` }),
+  deleteBundle: e => { const b = S.bundles.find(x => x.id === e.el.dataset.b); if (confirm(`Apagar o pacote "${b.name}"?`)) { S.bundles = S.bundles.filter(x => x !== b); UI.bundle = S.bundles[0]?.id; render(); } },
+};
+const SUB = {
+  createList: f => {
+    const d = UI.dlg, l = list(d.l), o = listSources(l, d.sel)[d.source], name = f.name.trim();
+    if (!o.count || !name) return;
+    openDlg(null); makeWant(l, o.items, name);
+  },
+  list: (f, id) => { if (id) list(id).name = f.name.trim(); else { const l = { id:'l' + (++uid), name:f.name.trim(), type:f.type, items:[] }; S.lists.push(l); location.hash = `#/lista/${l.id}`; } openDlg(null); },
+  vendor: (f, id) => { const freight = parse(f.freight) ?? 0, v = vendor(id); if (v) Object.assign(v, { name:f.name.trim(), freight }); else S.vendors.push({ id:'v' + (++uid), name:f.name.trim(), freight }); openDlg(null); },
+  bundle: f => {
+    const l = list(f.from); const items = !l ? [] : l.type === 'deck' ? l.items.filter(missing).map(i => ({ c:i.c, q:missing(i) })) : l.items.map(i => ({ c:i.c, q:i.q }));
+    const b = { id:'b' + (++uid), name:f.name.trim(), refFreight:0, freight:{}, items }; S.bundles.push(b); UI.bundle = b.id; openDlg(null);
+  },
+  offer: (f, _, form) => {
+    const p = parse(f.p), q = Math.max(1, Math.floor(+f.q) || 1), c = form.dataset.c;
+    if (p == null) return toast('Informe um valor válido, como 12,50');
+    const o = S.offers.find(x => x.c === c && x.v === f.v);
+    if (o) Object.assign(o, { p, q }); else S.offers.push({ v:f.v, c, p, q });
+    render();
+  },
+};
+const CHG = {
+  createSource: el => { const d = UI.dlg; d.source = el.value; if (!d.edited) d.name = listSources(list(d.l), d.sel)[d.source].name; render(); },
+  ref: (el) => { // RF-15: a data só muda quando o valor muda
+    const id = el.dataset.c, v = parse(el.value), cur = S.refs[id];
+    if (el.value.trim() === '') { delete S.refs[id]; return render(); }
+    if (v == null) { toast('Informe um valor válido, como 12,50'); return render(); }
+    if (cur?.[0] !== v) S.refs[id] = [v, new Date().toISOString()];
+    render();
+  },
+  refFreight: el => { const v = parse(el.value); if (v != null) S.bundles.find(b => b.id === el.dataset.b).refFreight = v; render(); },
+  freight: el => { const v = parse(el.value); if (v != null) S.bundles.find(b => b.id === el.dataset.b).freight[el.dataset.v] = v; render(); },
+  target: el => { UI.dlg.target = el.value; },
+  importTarget: el => { UI.dlg.target = el.value; render(); },
+  importPick: el => { const x = UI.dlg.lines[+el.dataset.n]; x.card = x.options[+el.value]; },
+  importFix: async el => { const x = UI.dlg.lines[+el.dataset.n]; x.raw = el.value.trim(); await resolveLine(x); render(); },
+};
+const INP = {
+  createName: el => { UI.dlg.name = el.value; UI.dlg.edited = true; },
+  refQ: el => { UI.refQ = el.value; render(); },
+  searchQ: el => { UI.dlg.q = el.value; runSearch(UI.dlg); },
+  importText: el => { UI.dlg.text = el.value; const b = document.querySelector('[data-act=importRun]'); if (b) b.disabled = !el.value.trim(); },
+  importName: el => { UI.dlg.name = el.value; },
+};
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (el && !el.disabled) ACT[el.dataset.act]?.({ el, target:e.target });
+  const th = document.getElementById('theme');
+  if (th.open && !e.target.closest('#theme')) th.open = false;
+});
+document.addEventListener('change', e => {
+  if (e.target.name === 'cwl-theme' || e.target.name === 'cwl-ink') return setTheme(e.target);
+  CHG[e.target.dataset.chg]?.(e.target);
+});
+document.addEventListener('input', e => INP[e.target.dataset.inp]?.(e.target));
+document.addEventListener('submit', e => { const f = e.target; if (!f.dataset.sub) return; e.preventDefault(); SUB[f.dataset.sub](Object.fromEntries(new FormData(f)), f.dataset.id, f); });
+const dlg = document.getElementById('dlg');
+dlg.addEventListener('close', () => { if (UI.dlg) { UI.dlg = null; render(); } });
+dlg.addEventListener('click', e => { if (e.target === dlg) openDlg(null); });
+
+function openDlg(d, cls = '') {
+  UI.dlg = d; dlg.className = cls;
+  if (d && !dlg.open) { render(); dlg.showModal(); dlg.querySelector('[autofocus]')?.focus(); return; }
+  if (!d && dlg.open) dlg.close();
+  render();
+}
+function setTheme(input) {
+  const root = document.documentElement;
+  if (input.name === 'cwl-theme') root.dataset.theme = input.value; else root.dataset.ink = input.value;
+  try { localStorage.setItem('cwl-tema', JSON.stringify({ theme:root.dataset.theme, ink:root.dataset.ink })); } catch {}
+}
+function paintTheme() {
+  const r = document.documentElement.dataset;
+  const opt = (name, v, label, cur, swatch = '') => `<label class="opt"><input type="radio" name="${name}" value="${v}" ${cur === v ? 'checked' : ''}>${swatch}${label}</label>`;
+  const inks = { ambar:['Âmbar','#f2b33d'], ametista:['Ametista','#bd94f2'], esmeralda:['Esmeralda','#4cc38a'], rubi:['Rubi','#f0596b'], safira:['Safira','#4cb3f0'], aco:['Aço','#9aa4ae'] };
+  document.getElementById('themePop').innerHTML = `<fieldset><legend>Tema</legend>${opt('cwl-theme','preto','Preto',r.theme)}${opt('cwl-theme','grafite','Grafite',r.theme)}${opt('cwl-theme','claro','Claro',r.theme)}</fieldset>
+    <fieldset><legend>Tinta</legend>${Object.entries(inks).map(([k, [l, h]]) => opt('cwl-ink', k, l, r.ink, `<i style="background:${h}"></i>`)).join('')}</fieldset>`;
+}
+let toastTimer;
+function toast(msg) { const t = document.getElementById('toast'); t.className = 'toast'; t.textContent = msg; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.className = ''; t.textContent = ''; }, 3600); }
+function render() {
+  const fid = document.activeElement?.dataset?.fid, r = (location.hash || '#/decks').slice(2).split('/');
+  const route = r[0] === 'lista' ? (list(r[1])?.type === 'deck' ? 'decks' : 'listas') : r[0];
+  const navHtml = NAV.map(([k, l]) => `<a href="#/${k}" ${route === k ? 'aria-current="page"' : ''}>${icon(k)}${l}</a>`).join('');
+  document.getElementById('nav').innerHTML = navHtml; document.getElementById('bnav').innerHTML = navHtml;
+  const V = { decks:viewDecks, listas:viewListas, comparar:viewCompare, referencias:viewRefs, vendedores:viewVendors }[r[0]];
+  const html = r[0] === 'lista' ? viewList(r[1]) : (V ?? viewDecks)();
+  document.getElementById('main').innerHTML = `<div class="wrap">${html}</div>`;
+  if (UI.dlg) { const top = dlg.scrollTop; dlg.innerHTML = DLG[UI.dlg.type](UI.dlg); dlg.scrollTop = top; }
+  if (fid) document.querySelector(`[data-fid="${CSS.escape(fid)}"]`)?.focus();
+}
+addEventListener('hashchange', () => { UI.filter = 'todas'; UI.select = null; scrollTo(0, 0); render(); });
+paintTheme(); render();
+</script>
+</body>
+</html>

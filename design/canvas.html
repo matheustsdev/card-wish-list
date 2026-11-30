@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Card Wish List: canvas de telas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root { --scale:.6; --h:800px }
+* { box-sizing:border-box }
+html { color-scheme:dark }
+body { margin:0; padding:40px; background:#161616; color:#fff; font:400 14px/20px "Inter",system-ui,sans-serif }
+h1 { margin:0; font-size:24px; line-height:32px; font-weight:600 }
+h2 { margin:56px 0 20px; font-size:20px; line-height:28px; font-weight:600 }
+header p { margin:4px 0 0; color:#b4b4b4 }
+.row { display:flex; flex-wrap:wrap; gap:32px; align-items:flex-start }
+.label { display:flex; justify-content:space-between; align-items:center; gap:12px; height:32px; color:#b4b4b4 }
+.label a { display:grid; place-items:center; width:32px; height:32px; border-radius:8px; color:#fff }
+.label a:hover { background:#2a2a2a }
+.label svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round }
+:focus-visible { outline:2px solid #fff; outline-offset:2px }
+/* O iframe mantém o tamanho real, para os media queries valerem, e só é reduzido na tela. */
+.screen { width:calc(var(--w) * var(--scale)); height:calc(var(--h) * var(--scale)); overflow:hidden; border:1px solid #444; background:#000 }
+.screen iframe { display:block; width:var(--w); height:var(--h); border:0; transform:scale(var(--scale)); transform-origin:0 0 }
+.desktop { --w:1280px } .mobile { --w:390px }
+</style>
+</head>
+<body>
+<header>
+  <h1>Card Wish List</h1>
+  <p>Cada frame é o protótipo funcionando. Clique, navegue e abra os modais dentro dele. Os dados de cada frame são independentes.</p>
+</header>
+<main id="canvas"></main>
+<script>
+const SCREENS = [
+  ['Decks', '#/decks'],
+  ['Deck: progresso e obtidas', '#/lista/rubi'],
+  ['Listas', '#/listas'],
+  ['Lista criada de um deck', '#/lista/lendarias'],
+  ['Comparar preços', '#/comparar'],
+  ['Referências', '#/referencias'],
+  ['Vendedores', '#/vendedores'],
+];
+const EXPAND = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9"/></svg>';
+const frame = (name, kind, label, hash) => `<div class="${kind}">
+  <div class="label"><span>${label}</span><a href="index.html${hash}" target="_blank" rel="noopener" aria-label="Abrir ${name}, ${label}, em nova aba">${EXPAND}</a></div>
+  <div class="screen"><iframe src="index.html${hash}" title="${name}, ${label}" loading="lazy"></iframe></div>
+</div>`;
+document.getElementById('canvas').innerHTML = SCREENS.map(([name, hash]) =>
+  `<section><h2>${name}</h2><div class="row">${frame(name, 'desktop', 'Desktop', hash)}${frame(name, 'mobile', 'Mobile', hash)}</div></section>`
+).join('');
+</script>
+</body>
+</html>

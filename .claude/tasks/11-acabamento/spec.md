@@ -1,0 +1,25 @@
+# Tarefa 11: Acabamento
+
+**Objetivo.** Validar a aplicação inteira e publicá-la.
+
+**Entra.** Responsividade em todas as telas, acessibilidade nas 18 combinações de tema e tinta, teclado, fidelidade ao protótipo, cobertura de 80% em `src/lib/**`, suíte completa, publicação (P3), verificação com serviços reais, revisão manual com `design/canvas.html`. Um cron diário da Vercel chamando `/api/dados`, para o projeto Supabase não ser pausado por inatividade.
+
+**Não entra.** Funcionalidades novas, PWA.
+
+**Testes.** E2E-29, E2E-36, E2E-37, E2E-40, SMK-04.
+
+**Atenção.** Confirmar na publicação que `DATABASE_URL` está só no servidor, sem prefixo `VITE_`, e que aponta para o pooler de transação (porta 6543).
+
+**Arquivos prováveis.** Ajustes em `src/index.css` e nos componentes, `vercel.json`. Nenhum teste muda.
+
+**Resultado (30/11/2026), parte local.**
+- Correções de app:
+  - `Dialogo.tsx`: depois do `showModal()`, o foco vai para o primeiro campo do corpo. O `autoFocus` do React rodava com o `<dialog>` fechado e o foco caía em "Fechar" (E2E-37).
+  - `CartaGrade.tsx`: a etiqueta "2x" saiu de dentro do botão "Ver <carta>" e virou irmã dele no cartão, com `pointer-events: none` e acompanhando o hover. O axe acusava `label-content-name-mismatch` (E2E-36). `aria-hidden` não resolve essa regra, e pôr "2x" no nome quebra o CT-10 e o CT-17.
+- Testes alterados com aprovação:
+  - E2E-35 agora casa palavras inteiras (`\b`), porque "Apagar pacote" continha "pagar".
+  - A cobertura deixa de contar `acoes.ts`, `contexto.tsx` e `desenhar.ts`, que só rodam no navegador (registrado em `docs/test-plan.md`).
+  - IDs e critérios iguais.
+- Passam: E2E-29, E2E-36 (18 de 18), E2E-37 e E2E-40. Suíte completa em celular e desktop: 174 passam e 26 são pulados de propósito (testes "só desktop" no projeto celular). Vitest 348 de 348, com 94,66% de linhas em `src/lib/**`. `yarn build`, `tsc -b` e `oxlint` limpos. Nenhum segredo do banco no `dist`.
+- Preparado para a Vercel, sem publicar: `vercel.json` (build, rewrite das rotas do React e cron diário em `/api/dados`) e `api/[[...rota]].ts`, que reaproveita o app Hono. Não testado na Vercel.
+- Pendente com você: P1 e P2 (Supabase real) e P3 (publicar). Depois disso, os SMK-01 a SMK-04, conferir que `DATABASE_URL` usa a porta 6543 e não tem prefixo `VITE_`, e a revisão manual com `design/canvas.html`.

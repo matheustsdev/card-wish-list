@@ -46,18 +46,20 @@ export function DialogoImportar({ dados, destinoInicial, navegar, onFechar }: Pr
 
   const revisar = async () => {
     const lidas = lerLinhas(texto)
-    const base = (l: (typeof lidas)[number]): LinhaRevisao => ({
-      quantidade: l.quantidade, nome: l.nome, valida: l.valida, status: 'buscando', opcoes: [], carta: null, descartada: false,
-    })
-    setLinhas(lidas.map(base))
-    setRevisando(true)
-    const resultados = await buscarEmSequencia(lidas.filter((l) => l.valida).map((l) => l.nome), buscarCartas)
     setLinhas(lidas.map((l) => ({
-      ...base(l),
-      ...(l.valida
-        ? classificar(l.nome, resultados.get(l.nome) ?? new Error('sem resposta'))
-        : { status: 'nao_encontrada' as const }),
+      quantidade: l.quantidade, nome: l.nome, valida: l.valida, status: l.valida ? 'buscando' : 'nao_encontrada', opcoes: [], carta: null, descartada: false,
     })))
+    setRevisando(true)
+    // Cada linha mostra o resultado assim que a busca dela volta: são ~0,6 s por carta, e um deck inteiro
+    // parado em "buscando…" parece travado. Só linhas ainda em "buscando" mudam, então o que a pessoa já
+    // escolheu ou corrigiu enquanto as outras buscas rodavam continua valendo.
+    const mostrar = (q: string, r: Carta[] | Error) =>
+      setLinhas((ls) => ls && ls.map((l) => (l.status === 'buscando' && l.nome === q ? { ...l, ...classificar(q, r) } : l)))
+    await buscarEmSequencia(lidas.filter((l) => l.valida).map((l) => l.nome), (q) =>
+      buscarCartas(q).then(
+        (r) => { mostrar(q, r); return r },
+        (e: unknown) => { mostrar(q, e instanceof Error ? e : new Error('busca falhou')); throw e },
+      ))
     setRevisando(false)
   }
 

@@ -33,7 +33,10 @@ function converter(c: CartaLorcast): Carta {
 
 /** Lança erro quando a Lorcast falha ou responde fora do formato; a rota transforma isso em 502. */
 export async function buscarNaLorcast(q: string): Promise<Carta[]> {
-  const r = await fetch(`https://api.lorcast.com/v0/cards/search?q=${encodeURIComponent(q)}`)
+  // "Nome - Versão" é como as listas escrevem as cartas, mas a Lorcast lê " -Palavra" como exclusão e não acha nada.
+  // Hífen dentro de palavra ("Fun-Loving") não é afetado.
+  const termo = q.replace(/\s+-\s+/g, ' ')
+  const r = await fetch(`https://api.lorcast.com/v0/cards/search?q=${encodeURIComponent(termo)}`)
   if (!r.ok) throw new Error(`lorcast respondeu ${r.status}`)
   const corpo = (await r.json()) as { results?: unknown }
   if (!Array.isArray(corpo.results)) throw new Error('lorcast sem lista de resultados')

@@ -22,8 +22,19 @@ export function Dialogo({ titulo, tipo = 'dialog', onFechar, children }: Props) 
     d.querySelector<HTMLElement>('.dlg-body :is(input, select, textarea):not([disabled], [type=hidden])')?.focus()
   }, [])
 
+  // Clique no fundo escurecido fecha. O alvo é o próprio <dialog> só fora do conteúdo (ele não tem padding).
+  // Exige que o clique também tenha começado no fundo: arrastar uma seleção de texto até fora não fecha.
+  const noFundo = useRef(false)
+
   return (
-    <dialog ref={ref} role={tipo} aria-labelledby={idTitulo} onClose={onFechar}>
+    <dialog
+      ref={ref}
+      role={tipo}
+      aria-labelledby={idTitulo}
+      onClose={onFechar}
+      onPointerDown={(e) => { noFundo.current = e.target === e.currentTarget }}
+      onClick={(e) => { if (noFundo.current && e.target === e.currentTarget) ref.current?.close() }}
+    >
       <div className="dlg-head">
         <h2 id={idTitulo} className="text-base font-semibold">{titulo}</h2>
         <button type="button" className="icon-btn" aria-label="Fechar" onClick={() => ref.current?.close()}>×</button>

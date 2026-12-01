@@ -7,7 +7,7 @@ Testes de cada tarefa: [`docs/test-plan.md`](../../docs/test-plan.md), seção 5
 | 00 | [Setup](00-setup/spec.md) | Liberação | **concluída** |
 | 01 | [Suíte de testes](01-suite-de-testes/spec.md) | 00 | **concluída** (E2E aguardam o schema da 03) |
 | 02 | [Regras de negócio](02-regras-de-negocio/spec.md) | 01 | **concluída** (UT-01 a UT-23 passam) |
-| 03 | [Banco e servidor](03-banco-e-servidor/spec.md) | 02, P1 e P2 para os SMK | **concluída** (UT passam; SMK-01 a SMK-03 aguardam P1 e P2; E2E-38 aguarda a tela) |
+| 03 | [Banco e servidor](03-banco-e-servidor/spec.md) | 02, P1 e P2 para os SMK | **concluída** (UT passam; SMK-01 e SMK-02 passam no Supabase real em 30/11/2026; SMK-03 passa (escrita anon recusada; leitura checada com o banco vazio, e o RLS ligado sem políticas cobre o resto)) |
 | 04 | [Estrutura e temas](04-estrutura-e-temas/spec.md) | 03 | **concluída, com ressalva** (CT-01 a CT-05, UT-41 e UT-42, E2E-28, E2E-35 e E2E-38 passam; E2E-31 e o terceiro teste do CT-01 aguardam o título "Rubi e Ametista" da Tarefa 05) |
 | 05 | [Decks e listas](05-decks-e-listas/spec.md) | 04 | **concluída** (CT-06 a CT-13, E2E-01 a E2E-05, E2E-11 a E2E-13, E2E-31 a E2E-34 e E2E-39 passam) |
 | 06 | [Busca e importação](06-busca-e-importacao/spec.md) | 05 | **concluída** (UT-24 a UT-27, UT-48, CT-14, CT-15 e E2E-06 a E2E-10 e E2E-30 passam) |
@@ -15,7 +15,7 @@ Testes de cada tarefa: [`docs/test-plan.md`](../../docs/test-plan.md), seção 5
 | 08 | [Comparação](08-comparacao/spec.md) | 06, 07 | **concluída** (CT-19 e E2E-17 a E2E-20 passam no desktop; celular no marco da 11) |
 | 09 | [Criar lista](09-criar-lista/spec.md) | 05 | **concluída** (CT-20 e E2E-21 a E2E-23 passam no desktop; celular no marco da 11) |
 | 10 | [Exportação](10-exportacao/spec.md) | 05 | **concluída** (UT-28, UT-29, UT-46, UT-47, CT-21 e E2E-24 a E2E-27 passam no desktop; E2E-26 com clique forçado aprovado; celular no marco da 11) |
-| 11 | [Acabamento](11-acabamento/spec.md) | Todas, P3 | **parte local concluída** (E2E-29, E2E-36, E2E-37 e E2E-40 passam; suíte completa verde em celular e desktop; cobertura 94,66%). Publicação e SMK-01 a SMK-04 aguardam P1, P2 e P3 |
+| 11 | [Acabamento](11-acabamento/spec.md) | Todas, P3 | **parte local concluída** (E2E-29, E2E-36, E2E-37 e E2E-40 passam; suíte completa verde em celular e desktop; cobertura 94,66%). P1 e P2 feitas, SMK-01 a SMK-03 passam. Publicação (P3) e SMK-04 pendentes |
 
 ## Arquitetura proposta
 
@@ -52,8 +52,8 @@ Estimativa, não medição: 10 a 100 decks, 300 a 3.000 cartas.
 
 | # | Ação | Situação |
 | --- | --- | --- |
-| P1 | Criar o projeto no Supabase (região `sa-east-1`), se houver vaga entre os 2 projetos ativos gratuitos. Copiar a URL do pooler de transação (porta 6543) para `DATABASE_URL` no `.env.local`. | **Pendente.** Só o desenvolvedor sabe quantos projetos ativos já tem. Não bloqueia até os SMK da Tarefa 03. |
-| P2 | Aplicar as migrações (`npx drizzle-kit migrate`: `0000` a `0002`) e conferir no painel que as 9 tabelas estão com RLS ligado. | Depende da Tarefa 03 e de P1. |
+| P1 | Criar o projeto no Supabase (região `sa-east-1`), se houver vaga entre os 2 projetos ativos gratuitos. Copiar a URL do pooler de transação (porta 6543) para `DATABASE_URL` no `.env.local`. | **Feito** (30/11/2026). Projeto em `us-east-1` (não `sa-east-1`: cerca de 120 ms a mais por requisição, aceitável), pooler `aws-2-us-east-1`, porta 6543. |
+| P2 | Aplicar as migrações (`npx drizzle-kit migrate`: `0000` a `0002`) e conferir no painel que as 9 tabelas estão com RLS ligado. | **Feito** (30/11/2026): `0000` a `0002` aplicadas, RLS ligado nas 9 tabelas, nenhuma política. |
 | P3 | Escolher onde publicar o servidor. Sugestão: Vercel, que também roda o cron que evita a pausa do Supabase. | **Preparado para a Vercel** (`vercel.json` e `api/[[...rota]].ts`, 30/11/2026). Falta conectar o repositório na Vercel, definir `DATABASE_URL` (pooler 6543, sem `VITE_`) e publicar. |
 
 ## Decisões

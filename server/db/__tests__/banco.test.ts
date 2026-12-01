@@ -64,7 +64,8 @@ describe('UT-31 Leitura do banco para o modelo', () => {
 describe('UT-32 Migrações e RLS', () => {
   it.each(TABELAS)('a tabela %s tem as colunas do modelo', async (tabela) => {
     const cols = await linhas(banco.cliente, "select column_name from information_schema.columns where table_schema = 'public' and table_name = $1", [tabela])
-    expect(cols.map((c) => c.column_name).sort()).toEqual([...COLUNAS[tabela]].sort())
+    // seq: ordem de criação, interna do servidor (alteração aprovada em 30/11/2026). As demais colunas seguem iguais ao modelo.
+    expect(cols.map((c) => c.column_name).filter((c) => c !== 'seq').sort()).toEqual([...COLUNAS[tabela]].sort())
   })
   it('todas as 9 tabelas têm RLS ligado', async () => {
     const r = await linhas(banco.cliente, 'select relname from pg_class where relrowsecurity and relname = any($1)', [`{${TABELAS.join(',')}}`])
@@ -268,7 +269,8 @@ describe('UT-51 Inserir, atualizar e excluir em todas as tabelas', () => {
     await aplicarLote(banco.db, [nova, alterada])
     const r = await linhas(banco.cliente, `select * from ${tabela} where ${onde}`)
     const esperado = alterada.tipo === 'upsert' ? alterada.linha : {}
-    const comparavel = Object.fromEntries(Object.entries(r[0] ?? {}).map(([k, v]) => [k, v instanceof Date ? v.getTime() : v]))
+    // seq fica de fora: é interna do servidor (alteração aprovada em 30/11/2026).
+    const comparavel = Object.fromEntries(Object.entries(r[0] ?? {}).filter(([k]) => k !== 'seq').map(([k, v]) => [k, v instanceof Date ? v.getTime() : v]))
     const alvo = Object.fromEntries(Object.entries(esperado).map(([k, v]) => [k, k === 'alterado_em' ? new Date(String(v)).getTime() : v]))
     expect([r.length, comparavel]).toEqual([1, alvo])
   })

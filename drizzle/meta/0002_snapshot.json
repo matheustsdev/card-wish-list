@@ -1,0 +1,660 @@
+{
+  "id": "ed1ffc23-699d-4019-9a6b-3f0741e16d80",
+  "prevId": "5a737a68-9150-457c-80bb-8e833a55cd04",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.cartas": {
+      "name": "cartas",
+      "schema": "",
+      "columns": {
+        "carta_id": {
+          "name": "carta_id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "nome": {
+          "name": "nome",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "versao": {
+          "name": "versao",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "colecao": {
+          "name": "colecao",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "numero": {
+          "name": "numero",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "custo": {
+          "name": "custo",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tinta": {
+          "name": "tinta",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "imagem_url": {
+          "name": "imagem_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.itens": {
+      "name": "itens",
+      "schema": "",
+      "columns": {
+        "lista_id": {
+          "name": "lista_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "carta_id": {
+          "name": "carta_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "quantidade": {
+          "name": "quantidade",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "obtidas": {
+          "name": "obtidas",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "seq": {
+          "name": "seq",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "itens_seq_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "9223372036854775807",
+            "cache": "1",
+            "cycle": false
+          }
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "itens_lista_id_listas_lista_id_fk": {
+          "name": "itens_lista_id_listas_lista_id_fk",
+          "tableFrom": "itens",
+          "tableTo": "listas",
+          "columnsFrom": [
+            "lista_id"
+          ],
+          "columnsTo": [
+            "lista_id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "itens_carta_id_cartas_carta_id_fk": {
+          "name": "itens_carta_id_cartas_carta_id_fk",
+          "tableFrom": "itens",
+          "tableTo": "cartas",
+          "columnsFrom": [
+            "carta_id"
+          ],
+          "columnsTo": [
+            "carta_id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "itens_lista_id_carta_id_pk": {
+          "name": "itens_lista_id_carta_id_pk",
+          "columns": [
+            "lista_id",
+            "carta_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "itens_quantidade_minima": {
+          "name": "itens_quantidade_minima",
+          "value": "\"itens\".\"quantidade\" >= 1"
+        },
+        "itens_obtidas_nao_negativa": {
+          "name": "itens_obtidas_nao_negativa",
+          "value": "\"itens\".\"obtidas\" >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.listas": {
+      "name": "listas",
+      "schema": "",
+      "columns": {
+        "lista_id": {
+          "name": "lista_id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "nome": {
+          "name": "nome",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tipo": {
+          "name": "tipo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "origem_lista_id": {
+          "name": "origem_lista_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "seq": {
+          "name": "seq",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "listas_seq_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "9223372036854775807",
+            "cache": "1",
+            "cycle": false
+          }
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "listas_origem_lista_id_listas_lista_id_fk": {
+          "name": "listas_origem_lista_id_listas_lista_id_fk",
+          "tableFrom": "listas",
+          "tableTo": "listas",
+          "columnsFrom": [
+            "origem_lista_id"
+          ],
+          "columnsTo": [
+            "lista_id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.ofertas": {
+      "name": "ofertas",
+      "schema": "",
+      "columns": {
+        "vendedor_id": {
+          "name": "vendedor_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "carta_id": {
+          "name": "carta_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "valor_centavos": {
+          "name": "valor_centavos",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "quantidade": {
+          "name": "quantidade",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "seq": {
+          "name": "seq",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "ofertas_seq_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "9223372036854775807",
+            "cache": "1",
+            "cycle": false
+          }
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "ofertas_vendedor_id_vendedores_vendedor_id_fk": {
+          "name": "ofertas_vendedor_id_vendedores_vendedor_id_fk",
+          "tableFrom": "ofertas",
+          "tableTo": "vendedores",
+          "columnsFrom": [
+            "vendedor_id"
+          ],
+          "columnsTo": [
+            "vendedor_id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "ofertas_carta_id_cartas_carta_id_fk": {
+          "name": "ofertas_carta_id_cartas_carta_id_fk",
+          "tableFrom": "ofertas",
+          "tableTo": "cartas",
+          "columnsFrom": [
+            "carta_id"
+          ],
+          "columnsTo": [
+            "carta_id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "ofertas_vendedor_id_carta_id_pk": {
+          "name": "ofertas_vendedor_id_carta_id_pk",
+          "columns": [
+            "vendedor_id",
+            "carta_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "ofertas_valor_nao_negativo": {
+          "name": "ofertas_valor_nao_negativo",
+          "value": "\"ofertas\".\"valor_centavos\" >= 0"
+        },
+        "ofertas_quantidade_nao_negativa": {
+          "name": "ofertas_quantidade_nao_negativa",
+          "value": "\"ofertas\".\"quantidade\" >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.pacote_fretes": {
+      "name": "pacote_fretes",
+      "schema": "",
+      "columns": {
+        "pacote_id": {
+          "name": "pacote_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "vendedor_id": {
+          "name": "vendedor_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "frete_centavos": {
+          "name": "frete_centavos",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "pacote_fretes_pacote_id_pacotes_pacote_id_fk": {
+          "name": "pacote_fretes_pacote_id_pacotes_pacote_id_fk",
+          "tableFrom": "pacote_fretes",
+          "tableTo": "pacotes",
+          "columnsFrom": [
+            "pacote_id"
+          ],
+          "columnsTo": [
+            "pacote_id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "pacote_fretes_vendedor_id_vendedores_vendedor_id_fk": {
+          "name": "pacote_fretes_vendedor_id_vendedores_vendedor_id_fk",
+          "tableFrom": "pacote_fretes",
+          "tableTo": "vendedores",
+          "columnsFrom": [
+            "vendedor_id"
+          ],
+          "columnsTo": [
+            "vendedor_id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "pacote_fretes_pacote_id_vendedor_id_pk": {
+          "name": "pacote_fretes_pacote_id_vendedor_id_pk",
+          "columns": [
+            "pacote_id",
+            "vendedor_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "pacote_fretes_nao_negativo": {
+          "name": "pacote_fretes_nao_negativo",
+          "value": "\"pacote_fretes\".\"frete_centavos\" >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.pacote_itens": {
+      "name": "pacote_itens",
+      "schema": "",
+      "columns": {
+        "pacote_id": {
+          "name": "pacote_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "carta_id": {
+          "name": "carta_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "quantidade": {
+          "name": "quantidade",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "seq": {
+          "name": "seq",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "pacote_itens_seq_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "9223372036854775807",
+            "cache": "1",
+            "cycle": false
+          }
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "pacote_itens_pacote_id_pacotes_pacote_id_fk": {
+          "name": "pacote_itens_pacote_id_pacotes_pacote_id_fk",
+          "tableFrom": "pacote_itens",
+          "tableTo": "pacotes",
+          "columnsFrom": [
+            "pacote_id"
+          ],
+          "columnsTo": [
+            "pacote_id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "pacote_itens_carta_id_cartas_carta_id_fk": {
+          "name": "pacote_itens_carta_id_cartas_carta_id_fk",
+          "tableFrom": "pacote_itens",
+          "tableTo": "cartas",
+          "columnsFrom": [
+            "carta_id"
+          ],
+          "columnsTo": [
+            "carta_id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "pacote_itens_pacote_id_carta_id_pk": {
+          "name": "pacote_itens_pacote_id_carta_id_pk",
+          "columns": [
+            "pacote_id",
+            "carta_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "pacote_itens_quantidade_minima": {
+          "name": "pacote_itens_quantidade_minima",
+          "value": "\"pacote_itens\".\"quantidade\" >= 1"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.pacotes": {
+      "name": "pacotes",
+      "schema": "",
+      "columns": {
+        "pacote_id": {
+          "name": "pacote_id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "nome": {
+          "name": "nome",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "frete_referencia_centavos": {
+          "name": "frete_referencia_centavos",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "seq": {
+          "name": "seq",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "pacotes_seq_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "9223372036854775807",
+            "cache": "1",
+            "cycle": false
+          }
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "pacotes_frete_nao_negativo": {
+          "name": "pacotes_frete_nao_negativo",
+          "value": "\"pacotes\".\"frete_referencia_centavos\" >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.referencias": {
+      "name": "referencias",
+      "schema": "",
+      "columns": {
+        "carta_id": {
+          "name": "carta_id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "valor_centavos": {
+          "name": "valor_centavos",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "alterado_em": {
+          "name": "alterado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "referencias_carta_id_cartas_carta_id_fk": {
+          "name": "referencias_carta_id_cartas_carta_id_fk",
+          "tableFrom": "referencias",
+          "tableTo": "cartas",
+          "columnsFrom": [
+            "carta_id"
+          ],
+          "columnsTo": [
+            "carta_id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "referencias_valor_nao_negativo": {
+          "name": "referencias_valor_nao_negativo",
+          "value": "\"referencias\".\"valor_centavos\" >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.vendedores": {
+      "name": "vendedores",
+      "schema": "",
+      "columns": {
+        "vendedor_id": {
+          "name": "vendedor_id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "nome": {
+          "name": "nome",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "frete_padrao_centavos": {
+          "name": "frete_padrao_centavos",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "seq": {
+          "name": "seq",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "vendedores_seq_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "9223372036854775807",
+            "cache": "1",
+            "cycle": false
+          }
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "vendedores_frete_nao_negativo": {
+          "name": "vendedores_frete_nao_negativo",
+          "value": "\"vendedores\".\"frete_padrao_centavos\" >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

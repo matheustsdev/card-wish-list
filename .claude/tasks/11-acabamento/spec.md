@@ -16,6 +16,7 @@
 - Correções de app:
   - `Dialogo.tsx`: depois do `showModal()`, o foco vai para o primeiro campo do corpo. O `autoFocus` do React rodava com o `<dialog>` fechado e o foco caía em "Fechar" (E2E-37).
   - `CartaGrade.tsx`: a etiqueta "2x" saiu de dentro do botão "Ver <carta>" e virou irmã dele no cartão, com `pointer-events: none` e acompanhando o hover. O axe acusava `label-content-name-mismatch` (E2E-36). `aria-hidden` não resolve essa regra, e pôr "2x" no nome quebra o CT-10 e o CT-17.
+- Ordem depois de recarregar: a migração `drizzle/0002_ordem_de_criacao.sql` adiciona `seq` (bigint identity) em listas, itens, vendedores, ofertas, pacotes e pacote_itens. `ler.ts` ordena por ela e a remove antes de devolver. O `validar.ts` já recusa colunas fora do modelo, e o Postgres recusa gravar `seq` (`GENERATED ALWAYS`). Edições usam `on conflict do update`, então a linha mantém a posição. UT-32 e UT-51 desconsideram `seq` (aprovado). Vitest 348 de 348; E2E desktop 100 de 100.
 - Testes alterados com aprovação:
   - E2E-35 agora casa palavras inteiras (`\b`), porque "Apagar pacote" continha "pagar".
   - A cobertura deixa de contar `acoes.ts`, `contexto.tsx` e `desenhar.ts`, que só rodam no navegador (registrado em `docs/test-plan.md`).

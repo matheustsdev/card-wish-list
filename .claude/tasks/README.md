@@ -53,7 +53,7 @@ Estimativa, não medição: 10 a 100 decks, 300 a 3.000 cartas.
 | # | Ação | Situação |
 | --- | --- | --- |
 | P1 | Criar o projeto no Supabase (região `sa-east-1`), se houver vaga entre os 2 projetos ativos gratuitos. Copiar a URL do pooler de transação (porta 6543) para `DATABASE_URL` no `.env.local`. | **Pendente.** Só o desenvolvedor sabe quantos projetos ativos já tem. Não bloqueia até os SMK da Tarefa 03. |
-| P2 | Aplicar as migrações entregues na Tarefa 03 (`npx drizzle-kit migrate`) e conferir no painel que as 9 tabelas estão com RLS ligado. | Depende da Tarefa 03 e de P1. |
+| P2 | Aplicar as migrações (`npx drizzle-kit migrate`: `0000` a `0002`) e conferir no painel que as 9 tabelas estão com RLS ligado. | Depende da Tarefa 03 e de P1. |
 | P3 | Escolher onde publicar o servidor. Sugestão: Vercel, que também roda o cron que evita a pausa do Supabase. | **Preparado para a Vercel** (`vercel.json` e `api/[[...rota]].ts`, 30/11/2026). Falta conectar o repositório na Vercel, definir `DATABASE_URL` (pooler 6543, sem `VITE_`) e publicar. |
 
 ## Decisões

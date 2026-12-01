@@ -5,6 +5,7 @@
   "rules": {
     "react/rules-of-hooks": "error",
     "react/only-export-components": ["warn", { "allowConstantExport": true }],
-    "typescript/no-explicit-any": "error"
+    "typescript/no-explicit-any": "error",
+    "no-unused-vars": ["warn", { "ignoreRestSiblings": true }]
   }
 }

@@ -18,4 +18,4 @@
 - Correção fora da tela: `server/db/ler.ts` passou a ler `pacotes` ordenados por `pacote_id`. Sem ordem, o `UPDATE` do frete movia a linha no Postgres e a aba padrão trocava depois de recarregar (era a falha do E2E-19).
 - Passam: CT-19 (16 testes); E2E-17 a E2E-20 no desktop, junto com E2E-06 a E2E-16 e E2E-30 (38 de 38). Celular no marco da 11.
 - Verificação: `tsc -b` e `oxlint` limpos; Vitest 312 passam, e as 24 falhas são todas de CT-20, CT-21, UT-28, UT-29, UT-46 e UT-47 (tarefas 09 e 10).
-- Achado para depois: as outras tabelas também são lidas sem ordem, então editar um item ou renomear um deck pode mudar a ordem na tela após recarregar.
+- Achado depois corrigido na Tarefa 11: as outras tabelas também eram lidas sem ordem. A migração `0002` criou a coluna `seq`, e a leitura passou a ordenar por ela, inclusive em `pacotes`.

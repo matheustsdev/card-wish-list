@@ -17,6 +17,7 @@ Catálogo de todos os testes de [`spec.md`](spec.md). O protótipo [`design/inde
 - **Isolamento.** Cada E2E começa com o banco de teste esvaziado e recriado a partir de `e2e/fixtures/seed.ts`. O `playwright.config.ts` falha se o `DATABASE_URL` não for `localhost`.
 - **Dados.** O seed é o exemplo do protótipo, com os ids reais `crd_...`. Valores sempre em centavos inteiros.
 - **Cobertura.** Mínimo de 80% em `src/lib/**`. Ficam fora da conta `src/lib/dados/acoes.ts`, `src/lib/dados/contexto.tsx` e `src/lib/exportar/desenhar.ts`, que só rodam no navegador e são cobertos pelos E2E (aprovado em 30/11/2026).
+- **Coluna `seq`.** Seis tabelas têm uma coluna interna `seq` (ordem de criação, migração `0002`), que não faz parte do modelo. O UT-32 e o UT-51 a desconsideram ao comparar colunas e linhas com o modelo (aprovado em 30/11/2026). IDs e critérios iguais.
 - **Gate por tarefa.** Ao fechar uma tarefa, rodar só os IDs dela (seção "Tarefa → testes") e os das tarefas anteriores que tocam as mesmas telas. E2E no desktop, por `--project=desktop --grep "E2E-(...)\b"`. Unitários e de tela, por `-t "UT-(...)|CT-(...)"` nos arquivos da tarefa. O celular e a suíte completa ficam para o marco da Tarefa 11 e antes de publicar. Os IDs não mudam: o filtro só escolhe quais rodam.
 
 ### Valores de conferência do seed

@@ -17,7 +17,7 @@ O app usa só o Postgres do Supabase, pelo servidor. O navegador nunca fala com 
 
 ## P2. Aplicar as migrações
 
-As migrações ficam em `drizzle/`: a `0000` cria as 9 tabelas, a `0001` liga o RLS nelas, sem políticas.
+As migrações ficam em `drizzle/`: a `0000` cria as 9 tabelas, a `0001` liga o RLS nelas, sem políticas, e a `0002` adiciona a coluna `seq` (ordem de criação) em listas, itens, vendedores, ofertas, pacotes e pacote_itens.
 
 Para aplicar, use `yarn db:migrate`. O `drizzle-kit migrate` precisa de uma conexão de sessão ou direta, não do pooler de transação. Por isso, para esse comando, troque a porta da URL para **5432** (pooler de sessão). Depois de aplicar, volte a porta **6543** em `.env.local`.
 

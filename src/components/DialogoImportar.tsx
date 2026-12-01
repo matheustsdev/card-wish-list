@@ -49,6 +49,7 @@ export function DialogoImportar({ dados, destinoInicial, navegar, onFechar }: Pr
     setLinhas(lidas.map((l) => ({
       quantidade: l.quantidade, nome: l.nome, valida: l.valida, status: l.valida ? 'buscando' : 'nao_encontrada', opcoes: [], carta: null, descartada: false,
     })))
+    setMexidas(new Set())
     setRevisando(true)
     // Cada linha mostra o resultado assim que a busca dela volta: são ~0,6 s por carta, e um deck inteiro
     // parado em "buscando…" parece travado. Só linhas ainda em "buscando" mudam, então o que a pessoa já
@@ -66,9 +67,13 @@ export function DialogoImportar({ dados, destinoInicial, navegar, onFechar }: Pr
   const atualizar = (i: number, f: (l: LinhaRevisao) => LinhaRevisao) =>
     setLinhas((ls) => ls && ls.map((l, j) => (j === i ? f(l) : l)))
 
+  // Linhas que a pessoa corrigiu continuam na tela mesmo depois de encontradas, para ela ver o resultado.
+  const [mexidas, setMexidas] = useState<ReadonlySet<number>>(new Set())
+
   const corrigir = (i: number, nome: string) => {
     const q = nome.trim()
     if (!q) return
+    setMexidas((s) => new Set(s).add(i))
     atualizar(i, (l) => ({ ...l, nome: q, status: 'buscando', opcoes: [], carta: null }))
     void pesquisar(q).then((r) => atualizar(i, (l) => ({ ...l, ...r })))
   }
@@ -76,6 +81,17 @@ export function DialogoImportar({ dados, destinoInicial, navegar, onFechar }: Pr
   const ativas = linhas?.filter((l) => !l.descartada) ?? []
   const total = ativas.reduce((soma, l) => soma + l.quantidade, 0)
   const pronto = linhas !== null && podeSalvar(linhas) && (!novo || nomeNovo.trim() !== '')
+  // Encontradas de primeira não aparecem: só entram na contagem do aviso. A lista mostra só o que pede ação.
+  const comIndice = (linhas ?? []).map((l, i) => ({ l, i }))
+  const pendentes = comIndice.filter(({ l, i }) => mexidas.has(i) || (l.status !== 'encontrada' && l.status !== 'buscando'))
+  const buscando = comIndice.filter(({ l, i }) => l.status === 'buscando' && !mexidas.has(i)).length
+  const encontradas = comIndice.filter(({ l, i }) => l.status === 'encontrada' && !mexidas.has(i)).reduce((s, { l }) => s + l.quantidade, 0)
+  const ok = !buscando && pendentes.length === 0
+  const aviso = buscando
+    ? `Buscando… faltam ${plural(buscando, 'linha', 'linhas')}`
+    : ok
+      ? `Tudo certo: ${plural(encontradas, 'carta pronta', 'cartas prontas')} para importar`
+      : `${plural(encontradas, 'carta encontrada', 'cartas encontradas')}. Resolva as linhas abaixo.`
 
   const importar = () => {
     if (!linhas || !pronto) return
@@ -126,8 +142,14 @@ export function DialogoImportar({ dados, destinoInicial, navegar, onFechar }: Pr
       </div>
 
       {linhas && (
+        <p role="status" style={ok ? { color: 'var(--positive)' } : undefined}>
+          {ok ? `✓ ${aviso}` : aviso}
+        </p>
+      )}
+
+      {pendentes.length > 0 && (
         <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
-          {linhas.map((l, i) => (
+          {pendentes.map(({ l, i }) => (
             <LinhaItem key={i} linha={l} i={i} atualizar={atualizar} corrigir={corrigir} />
           ))}
         </ul>

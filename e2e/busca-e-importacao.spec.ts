@@ -92,7 +92,8 @@ async function revisar(page: Page) {
 // E2E-09
 test('E2E-09 a revisão mostra encontrada, ambígua e não encontrada, e bloqueia o salvamento', async ({ page }) => {
   const dlg = await revisar(page)
-  await expect(dlg.getByText('encontrada', { exact: true })).toBeVisible()
+  await expect(dlg.getByRole('status')).toHaveText('4 cartas encontradas. Resolva as linhas abaixo.')
+  await expect(dlg.getByRole('listitem').filter({ hasText: 'Mickey Mouse' })).toHaveCount(0)
   await expect(dlg.getByRole('combobox', { name: 'Versão de Elsa' })).toHaveValue('')
   await expect(dlg.getByRole('textbox', { name: 'Corrigir Carta Inexistente' })).toBeVisible()
   await expect(dlg.getByRole('button', { name: /^Importar \d+ cartas?$/ })).toBeDisabled()
@@ -104,7 +105,7 @@ test('E2E-10 escolher, corrigir e descartar importam exatamente o revisado, em u
   await dlg.getByRole('combobox', { name: 'Versão de Elsa' }).selectOption({ label: 'Elsa - Snow Queen (The First Chapter)' })
   await dlg.getByRole('textbox', { name: 'Corrigir Carta Inexistente' }).fill('Moana')
   await dlg.getByRole('textbox', { name: 'Corrigir Carta Inexistente' }).press('Enter')
-  await expect(dlg.getByText('encontrada', { exact: true })).toHaveCount(2)
+  await expect(dlg.getByRole('listitem').filter({ hasText: 'Moana' })).toContainText('encontrada')
   await dlg.getByRole('listitem').filter({ hasText: 'Outra Inexistente' }).getByRole('button', { name: 'Descartar' }).click()
   await dlg.getByRole('combobox', { name: 'Adicionar em' }).selectOption({ label: 'Novo deck' })
   await dlg.getByRole('textbox', { name: 'Nome do novo deck' }).fill('Importado')

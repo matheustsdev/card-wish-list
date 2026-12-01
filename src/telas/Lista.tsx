@@ -8,7 +8,7 @@ import { DialogoCriarLista } from '../components/DialogoCriarLista.tsx'
 import { DialogoExportar } from '../components/DialogoExportar.tsx'
 import { DialogoLista } from '../components/DialogoLista.tsx'
 import { Link } from '../components/Navegacao.tsx'
-import { contarFiltros, filtrar, type Filtro, resumo } from '../lib/calc/index.ts'
+import { filtrar, type Filtro, resumo } from '../lib/calc/index.ts'
 import { useAcoes } from '../lib/dados/acoes.ts'
 import { formatarReais, plural } from '../lib/formato.ts'
 import type { Abrir } from '../lib/destinos.ts'
@@ -45,7 +45,8 @@ export function Lista({ dados, id, navegar, abrir }: Props) {
   const itens = dados.itens.filter((i) => i.lista_id === id)
   const r = resumo(dados, id)
   const exibidos = deck ? filtrar(itens, filtro) : itens
-  const contagens = contarFiltros(itens)
+  // Abas contam cópias, como Obtidas e Faltam no cabeçalho: os mesmos números nos dois lugares.
+  const contagens: Record<Filtro, number> = { todas: r.total, faltam: r.faltam, completas: r.obtidas }
   const origem = dados.listas.find((l) => l.lista_id === lista.origem_lista_id)
 
   return (

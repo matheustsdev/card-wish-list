@@ -95,26 +95,26 @@ describe('CT-08 Cabeçalho do deck', () => {
 
 // CT-09
 describe('CT-09 Filtros e visualização do deck', () => {
-  it('as abas mostram a contagem: Todas (9), Faltam (7), Completas (2)', async () => {
+  it('as abas mostram a contagem: Todas (24), Faltam (11), Completas (13)', async () => {
     await abrir('/lista/rubi')
     await titulo('Rubi e Ametista')
-    expect(screen.getAllByRole('tab').map((t) => t.textContent?.trim())).toEqual(['Todas (9)', 'Faltam (7)', 'Completas (2)'])
+    expect(screen.getAllByRole('tab').map((t) => t.textContent?.trim())).toEqual(['Todas (24)', 'Faltam (11)', 'Completas (13)'])
   })
   it('"Todas" começa selecionada', async () => {
     await abrir('/lista/rubi')
     await titulo('Rubi e Ametista')
-    expect(screen.getByRole('tab', { name: 'Todas (9)' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('tab', { name: 'Todas (24)' })).toHaveAttribute('aria-selected', 'true')
   })
   it('"Faltam" mostra as 7 cartas incompletas', async () => {
     const { user } = await abrir('/lista/rubi')
     await titulo('Rubi e Ametista')
-    await user.click(screen.getByRole('tab', { name: 'Faltam (7)' }))
+    await user.click(screen.getByRole('tab', { name: 'Faltam (11)' }))
     expect(cartasNaGrade()).toHaveLength(7)
   })
   it('"Completas" mostra as 2 cartas completas', async () => {
     const { user } = await abrir('/lista/rubi')
     await titulo('Rubi e Ametista')
-    await user.click(screen.getByRole('tab', { name: 'Completas (2)' }))
+    await user.click(screen.getByRole('tab', { name: 'Completas (13)' }))
     expect(cartasNaGrade()).toHaveLength(2)
   })
   it('a grade começa ativa', async () => {

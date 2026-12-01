@@ -144,7 +144,7 @@ test.describe('E2E-11 Grade, tabela e filtros', () => {
   })
   test('os filtros com contagem existem só nos decks', async ({ page }) => {
     await page.goto('/lista/rubi')
-    await page.getByRole('tab', { name: 'Faltam (7)' }).click()
+    await page.getByRole('tab', { name: 'Faltam (11)' }).click()
     await expect(page.getByRole('button', { name: /^Ver / })).toHaveCount(7)
     await page.goto('/lista/lendarias')
     await expect(titulo(page, 'Lendárias que faltam')).toBeVisible()

@@ -68,11 +68,11 @@ describe('CT-15 Revisão da importação', () => {
     const { dlg } = await revisar()
     expect(dlg.getByRole('button', { name: 'Revisar' })).toBeDisabled()
   })
-  it('a linha encontrada aparece como "encontrada"', async () => {
+  it('a linha encontrada não aparece: entra só no aviso "4 cartas encontradas"', async () => {
     const { user, dlg } = await revisar()
     await user.type(dlg.getByRole('textbox', { name: 'Uma carta por linha' }), texto)
     await user.click(dlg.getByRole('button', { name: 'Revisar' }))
-    expect(await dlg.findByText('encontrada')).toBeInTheDocument()
+    expect([await dlg.findByText('4 cartas encontradas. Resolva as linhas abaixo.'), dlg.getAllByRole('listitem').some((li) => li.textContent?.includes('Mickey'))]).toEqual([dlg.getByRole('status'), false])
   })
   it('a linha ambígua pede a versão, sem nenhuma escolhida', async () => {
     const { user, dlg } = await revisar()

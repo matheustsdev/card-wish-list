@@ -135,7 +135,7 @@ Calculados à mão a partir do protótipo, para os testes não copiarem o result
 | E2E-06 | RF-05 | A busca mostra imagem, nome, versão, coleção e custo, e adiciona ao deck, à lista ou ao pacote escolhido. |
 | E2E-07 | RF-06 | Adicionar a mesma carta duas vezes resulta em uma linha com a quantidade somada. |
 | E2E-08 | RF-05 | Sem destino disponível, o botão de adicionar fica indisponível com explicação. O protótipo avisa "adicionada" sem adicionar. |
-| E2E-09 | RF-07, RF-08 | Colar o texto mostra as linhas encontrada, ambígua e não encontrada. O botão de salvar fica bloqueado até resolver todas. `[D5]` |
+| E2E-09 | RF-07, RF-08 | Colar o texto mostra o aviso com as cartas encontradas e só as linhas ambígua e não encontrada. O botão de salvar fica bloqueado até resolver todas. `[D5]` |
 | E2E-10 | RF-08 | Escolher a versão, corrigir o nome e descartar uma linha resultam na importação exata do que foi revisado, em um único lote. |
 | E2E-30 | RNF-04 | Com a API fora do ar, as listas abrem com imagem e dados salvos, e a busca mostra o erro e um "tentar de novo" que funciona. |
 
@@ -196,13 +196,13 @@ Renderizam a aplicação inteira no jsdom e conferem o que a pessoa vê: título
 | CT-06 | RF-04 | Decks: título, resumo "2 decks, 11 cartas faltam", colunas do protótipo, progresso e custo de cada linha, link para o deck. |
 | CT-07 | RF-04 | Listas: resumo, colunas, deck de origem como texto, "Sem deck de origem" quando o deck não existe. |
 | CT-08 | RF-04, RF-11 | Cabeçalho do deck: contagem, obtidas, faltam, custo do que falta, botões do protótipo. |
-| CT-09 | RF-09 | Abas de filtro com contagem (9, 7 e 2); "Faltam" e "Completas" filtram a grade. |
+| CT-09 | RF-09 | Abas de filtro com contagem de cópias, iguais às do cabeçalho (24, 11 e 13); "Faltam" e "Completas" filtram a grade. |
 | CT-10 | RF-10, RF-11 | Carta na grade: quantidade "2x", marcadores de obtida, "falta N" ou "completa", estado em `data-estado`. |
 | CT-11 | RF-09 | Deck em tabela: colunas do protótipo, referência e melhor oferta de cada carta, botões de quantidade. |
 | CT-12 | RF-22 | Tela de lista: origem como link para o deck, cartas sem oferta e total pela referência. |
 | CT-13 | RF-04 | Sem dados: "Nenhum deck ainda" com botão de criar; lista inexistente mostra "Lista não encontrada". |
 | CT-14 | RF-05 | Diálogo de busca: campo, destino com grupos Decks, Listas e Pacotes, resultados com imagem, versão e custo; "Adicionar" desabilitado sem destino. |
-| CT-15 | RF-07, RF-08 | Revisão: "Revisar" desabilitado sem texto; linhas encontrada, escolha a versão, corrigir e descartar; importar bloqueado com pendência. |
+| CT-15 | RF-07, RF-08 | Revisão: "Revisar" desabilitado sem texto; aviso das encontradas, que não viram linha; linhas escolha a versão, corrigir e descartar; importar bloqueado com pendência. |
 | CT-16 | RF-12 | Vendedores: resumo, seções "Onde comprar o que falta" e "Locais de compra", frete padrão e ofertas. |
 | CT-17 | RF-13 | Diálogo da carta: coleção e número, ofertas com valor e disponível, formulário com "Disponível" e sem "Quero", referência. |
 | CT-18 | RF-14, RF-15 | Referências: resumo, valor e data, campo vazio sem referência, filtro por nome. |

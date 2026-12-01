@@ -23,6 +23,6 @@
   - A cobertura deixa de contar `acoes.ts`, `contexto.tsx` e `desenhar.ts`, que só rodam no navegador (registrado em `docs/test-plan.md`).
   - IDs e critérios iguais.
 - Passam: E2E-29, E2E-36 (18 de 18), E2E-37 e E2E-40. Suíte completa em celular e desktop: 174 passam e 26 são pulados de propósito (testes "só desktop" no projeto celular). Vitest 348 de 348, com 94,66% de linhas em `src/lib/**`. `yarn build`, `tsc -b` e `oxlint` limpos. Nenhum segredo do banco no `dist`.
-- Preparado para a Vercel, sem publicar: `vercel.json` (build, rewrite das rotas do React e cron diário em `/api/dados`) e `api/[[...rota]].ts`, que reaproveita o app Hono. Não testado na Vercel.
+- Preparado para a Vercel, sem publicar: `vercel.json` (build, rewrite das rotas do React e cron diário em `/api/dados`) e `api/index.ts`, que reaproveita o app Hono. Publicado pelo desenvolvedor; a primeira versão usava `api/[[...rota]].ts`, que na Vercel só recebia caminhos de um nível (`/api/cartas/busca` dava 404 e toda importação falhava). Agora um rewrite manda todo `/api/*` para `api/index.ts`.
 - P1 e P2 feitas (30/11/2026): `DATABASE_URL` usa o pooler na porta 6543, sem prefixo `VITE_`. Migrações `0000` a `0002` aplicadas, RLS ligado nas 9 tabelas, sem políticas. SMK-01 a SMK-03 passam.
 - Pendente com você: P3 (publicar), SMK-04 e a revisão manual com `design/canvas.html`.

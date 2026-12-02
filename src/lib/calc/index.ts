@@ -173,6 +173,63 @@ export const compararPacote = (dados: Dados, pacoteId: string) => {
   return { necessario, referencia, vendedores, maisBarato }
 }
 
+type Parte = { vendedor_id: string; carta_id: string; quantidade: number; valor_centavos: number }
+
+/**
+ * Divide o pacote entre os vendedores permitidos pelo menor total, com um frete por vendedor usado (RF-19a).
+ * Cobrir mais cartas vem antes de custar menos. No empate de custo, vence quem usa menos vendedores.
+ *
+ * Com os vendedores definidos, basta pegar as ofertas mais baratas de cada carta. A busca decide quais usar:
+ * cada passo fixa um vendedor (frete pago) ou o exclui, e abandona o ramo que já custa mais que o melhor achado.
+ */
+export const dividirPacote = (dados: Dados, pacoteId: string, permitidos: string[]) => {
+  const itens = dados.pacote_itens.filter((i) => i.pacote_id === pacoteId)
+  const { necessario, vendedores } = compararPacote(dados, pacoteId)
+  const fretes = new Map(vendedores.filter((v) => permitidos.includes(v.vendedor_id)).map((v) => [v.vendedor_id, v.frete]))
+  const ofertasDe = itens.map((i) => dados.ofertas.filter((o) => o.carta_id === i.carta_id && fretes.has(o.vendedor_id)))
+
+  const alocar = (fora: string[], pagos: string[]): Parte[] => itens.flatMap((i, n) => {
+    let resta = i.quantidade
+    return ofertasDe[n]
+      .filter((o) => !fora.includes(o.vendedor_id))
+      // No mesmo preço, aproveita quem já tem o frete pago.
+      .sort((a, b) => a.valor_centavos - b.valor_centavos || Number(pagos.includes(b.vendedor_id)) - Number(pagos.includes(a.vendedor_id)))
+      .flatMap((o) => {
+        const quantidade = Math.min(o.quantidade, resta)
+        resta -= quantidade
+        return quantidade > 0 ? [{ vendedor_id: o.vendedor_id, carta_id: o.carta_id, quantidade, valor_centavos: o.valor_centavos }] : []
+      })
+  })
+  const contar = (partes: Parte[]) => soma(partes.map((p) => p.quantidade))
+  const custoDe = (partes: Parte[]) => soma(partes.map((p) => p.quantidade * p.valor_centavos))
+
+  const cobertas = contar(alocar([], []))
+  let melhor: { custo: number; partes: Parte[] } = { custo: Infinity, partes: [] }
+  // ponytail: exata, mas exponencial no pior caso (15 vendedores x 40 cartas: ~0,3 s). Com mais que isso, trocar por busca local.
+  const buscar = (fora: string[], pagos: string[]) => {
+    const partes = alocar(fora, pagos)
+    if (contar(partes) < cobertas) return
+    // O milésimo de centavo por vendedor só desempata; não entra nos totais.
+    const custo = custoDe(partes) + soma(pagos.map((id) => (fretes.get(id) ?? 0) + 0.001))
+    if (custo >= melhor.custo) return
+    const aberto = partes.find((p) => !pagos.includes(p.vendedor_id))?.vendedor_id
+    if (!aberto) {
+      melhor = { custo, partes }
+      return
+    }
+    buscar(fora, [...pagos, aberto])
+    buscar([...fora, aberto], pagos)
+  }
+  buscar([], [])
+
+  const compras = [...fretes].flatMap(([vendedor_id, frete]) => {
+    const partes = melhor.partes.filter((p) => p.vendedor_id === vendedor_id)
+    const subtotal = custoDe(partes)
+    return partes.length ? [{ vendedor_id, partes, quantidade: contar(partes), subtotal, frete, total: subtotal + frete }] : []
+  })
+  return { compras, total: soma(compras.map((c) => c.total)), cobertas, faltam: necessario - cobertas }
+}
+
 /**
  * O que falta comprar, por carta: em deck, o que falta; em lista, a quantidade toda.
  * Cada carta sai com a menor oferta (ou null, sem oferta). Ordenado pelo nome.

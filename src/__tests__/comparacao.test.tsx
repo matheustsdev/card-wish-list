@@ -57,3 +57,25 @@ describe('CT-19 Tela Comparar', () => {
     expect(screen.getByRole('button', { name: nome })).toBeInTheDocument()
   })
 })
+
+// CT-22
+describe('CT-22 Dividir entre vendedores', () => {
+  const abrirDivisao = async () => {
+    const { user } = await abrirComparar()
+    return { user, secao: within(screen.getByRole('region', { name: 'Dividir entre vendedores' })) }
+  }
+  it('mostra o total, a economia e o que comprar em cada vendedor', async () => {
+    const { secao } = await abrirDivisao()
+    expect(secao.getByText(reais('1.129,50'))).toBeInTheDocument()
+    expect(secao.getByText(/R\$\s9,50 a menos que tudo em Bazar do Capitão/)).toBeInTheDocument()
+    expect(within(secao.getByRole('listitem', { name: 'Bazar do Capitão' })).getByText('1x Friends on the Other Side')).toBeInTheDocument()
+    expect(within(secao.getByRole('listitem', { name: 'Grupo de trocas do bairro' })).getByText('2x Maui - Hero to All')).toBeInTheDocument()
+  })
+  it('desmarcar um vendedor refaz a divisão sem ele', async () => {
+    const { user, secao } = await abrirDivisao()
+    await user.click(secao.getByRole('checkbox', { name: 'Bazar do Capitão' }))
+    expect(secao.queryByRole('listitem', { name: 'Bazar do Capitão' })).toBeNull()
+    await user.click(secao.getByRole('checkbox', { name: 'Empório Arcano' }))
+    expect(secao.getByText('7 cartas sem oferta nesses vendedores')).toBeInTheDocument()
+  })
+})

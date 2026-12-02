@@ -4,7 +4,7 @@
 
 **Entra.** Tela Comparar: abas de pacote, resposta "mais barato", barras, matriz por carta, fretes editáveis, cobertura, criar e apagar pacote, adicionar carta ao pacote.
 
-**Não entra.** Divisão do pacote entre vendedores (decisão 6 da spec).
+**Não entra.** Divisão do pacote entre vendedores (decisão 6 da spec, revista em 02/12/2026: feita depois, no RF-19a).
 
 **Testes.** CT-19, E2E-17 a E2E-20.
 

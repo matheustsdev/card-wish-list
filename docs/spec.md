@@ -58,6 +58,7 @@ Decks e Listas são módulos separados, cada um com sua tela na navegação. Os 
 - **RF-17 Pacote de comparação.** O usuário monta um pacote com um conjunto de cartas. A tela compara o total do pacote em cada vendedor com o total de referência.
 - **RF-18 Frete do pacote.** Cada pacote aceita um valor de frete para cada vendedor e outro para a referência. Os totais comparados incluem o frete.
 - **RF-19 Cobertura do pacote.** Se um vendedor não oferece todas as cartas ou quantidades do pacote, a comparação informa o que falta. Esse vendedor não aparece como o mais barato sem esse aviso.
+- **RF-19a Divisão entre vendedores.** A tela mostra a combinação de vendedores com o menor total para o pacote, contando um frete por vendedor usado, e o que comprar em cada um. O usuário escolhe quais vendedores entram. Se todos juntos não cobrem o pacote, a tela informa quantas cartas faltam.
 
 ### Criar lista a partir de um deck
 
@@ -105,5 +106,5 @@ Decks e Listas são módulos separados, cada um com sua tela na navegação. Os 
 | 3 | Moeda das comparações? A API só traz preços em dólar. | Tudo em reais, com a referência digitada à mão. O preço em dólar não é usado. |
 | 4 | Versões foil/normal e coleções diferentes da mesma carta contam como cartas diferentes? | Cada `id` da API é uma carta. Foil não é diferenciado. |
 | 5 | Comprar de uma lista deve atualizar "obtidas" no deck de origem? | Não, por causa do RF-22. |
-| 6 | O pacote pode dividir as cartas entre vendedores para achar o menor custo? | Não. Cada vendedor é comparado como compra única. |
+| 6 | O pacote pode dividir as cartas entre vendedores para achar o menor custo? | Decidido em 02/12/2026: sim (RF-19a). A comparação de cada vendedor como compra única continua na tela. |
 | 7 | Onde os dados são gravados? | Decidido em 05/11/2026: Postgres no Supabase com Drizzle, pelo servidor do RNF-02 (RNF-08, RNF-09). Substitui a planilha com Apps Script. |

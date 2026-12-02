@@ -5,7 +5,7 @@ import { ids, seed } from '../../../../e2e/fixtures/seed.ts'
 import type { Dados, Item } from '../../modelo.ts'
 import {
   adicionarCarta, alterarQuantidade, compararPacote, contarFiltros, criarListaDoDeck, definirReferencia,
-  diferenca, falta, filtrar, marcarObtidas, origemPadrao, origensDoDeck, registrarOferta, resumo,
+  diferenca, dividirPacote, falta, filtrar, marcarObtidas, origemPadrao, origensDoDeck, registrarOferta, resumo,
 } from '../index.ts'
 
 const copia = (): Dados => structuredClone(seed)
@@ -339,5 +339,78 @@ describe('UT-21 Resultados sempre inteiros', () => {
     const d = copia()
     d.referencias = d.referencias.map((r) => ({ ...r, valor_centavos: 1999 }))
     expect(Number.isInteger(resumo(d, 'rubi').custoPelaReferencia)).toBe(true)
+  })
+})
+
+// UT-57
+describe('UT-57 Divisão do pacote entre vendedores', () => {
+  const resumir = (d: Dados, permitidos: string[]) => {
+    const r = dividirPacote(d, 'p1', permitidos)
+    return { compras: r.compras.map((c) => [c.vendedor_id, c.quantidade, c.total]), total: r.total, faltam: r.faltam }
+  }
+  /** Pacote p1 trocado por cartas e ofertas mínimas: [vendedor, carta, valor, disponível]. */
+  const montar = (fretes: Record<string, number>, pedido: Record<string, number>, ofertas: [string, string, number, number][]): Dados => ({
+    ...copia(),
+    vendedores: Object.entries(fretes).map(([id, f]) => ({ vendedor_id: id, nome: id, frete_padrao_centavos: f })),
+    pacote_itens: Object.entries(pedido).map(([carta_id, quantidade]) => ({ pacote_id: 'p1', carta_id, quantidade })),
+    ofertas: ofertas.map(([vendedor_id, carta_id, valor_centavos, quantidade]) => ({ vendedor_id, carta_id, valor_centavos, quantidade })),
+  })
+
+  it('seed: 7 cartas no Bazar e 4 no Grupo, 112950', () => {
+    expect(resumir(seed, ['bazar', 'emporio', 'grupo'])).toEqual({ compras: [['bazar', 7, 105850], ['grupo', 4, 7100]], total: 112950, faltam: 0 })
+  })
+  it('só usa os vendedores permitidos', () => {
+    expect(resumir(seed, ['emporio'])).toEqual({ compras: [['emporio', 11, 130700]], total: 130700, faltam: 0 })
+    expect(resumir(seed, ['grupo'])).toEqual({ compras: [['grupo', 4, 7100]], total: 7100, faltam: 7 })
+    expect(resumir(seed, [])).toEqual({ compras: [], total: 0, faltam: 11 })
+  })
+  it('10 cartas em três vendedores: 2, 5 e 3', () => {
+    const d = montar({ x: 100, y: 100, z: 100 }, { a: 2, b: 5, c: 3 }, [
+      ['x', 'a', 1000, 2], ['y', 'b', 1000, 5], ['z', 'c', 1000, 3], ['x', 'b', 2000, 5], ['y', 'c', 2000, 3],
+    ])
+    expect(resumir(d, ['x', 'y', 'z'])).toEqual({ compras: [['x', 2, 2100], ['y', 5, 5100], ['z', 3, 3100]], total: 10300, faltam: 0 })
+  })
+  it('não abre outro frete quando ele custa mais que a economia', () => {
+    const d = montar({ x: 1000, y: 1000 }, { a: 1, b: 1 }, [['x', 'a', 500, 1], ['x', 'b', 500, 1], ['y', 'b', 100, 1]])
+    expect(resumir(d, ['x', 'y']).compras).toEqual([['x', 2, 2000]])
+  })
+  it('no empate, usa menos vendedores', () => {
+    const d = montar({ y: 0, x: 0 }, { a: 1, b: 1 }, [['y', 'a', 500, 1], ['x', 'a', 500, 1], ['x', 'b', 500, 1]])
+    expect(resumir(d, ['x', 'y']).compras).toEqual([['x', 2, 1000]])
+  })
+  it('acha o mesmo mínimo que testar todas as combinações', () => {
+    let semente = 7
+    const sorteio = (n: number) => {
+      semente = (semente * 48271) % 2147483647
+      return semente % n
+    }
+    const vs = ['a', 'b', 'c', 'd', 'e']
+    const cartas = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6']
+    for (let rodada = 0; rodada < 40; rodada++) {
+      const d = montar(
+        Object.fromEntries(vs.map((v) => [v, sorteio(1500)])),
+        Object.fromEntries(cartas.map((c) => [c, 1 + sorteio(4)])),
+        vs.flatMap((v) => cartas.filter(() => sorteio(3) > 0).map((c): [string, string, number, number] => [v, c, 100 + sorteio(1000), 1 + sorteio(4)])),
+      )
+      const r = dividirPacote(d, 'p1', vs)
+      // Força bruta: cada subconjunto paga o frete de todos e pega as unidades mais baratas.
+      let minimo = Infinity
+      for (let m = 0; m < 2 ** vs.length; m++) {
+        const usados = d.vendedores.filter((_, n) => m & (1 << n))
+        let custo = usados.reduce((s, v) => s + (v.frete_padrao_centavos ?? 0), 0)
+        let pegas = 0
+        for (const i of d.pacote_itens) {
+          const unidades = d.ofertas
+            .filter((o) => o.carta_id === i.carta_id && usados.some((v) => v.vendedor_id === o.vendedor_id))
+            .flatMap((o) => Array<number>(o.quantidade).fill(o.valor_centavos))
+            .sort((x, y) => x - y)
+            .slice(0, i.quantidade)
+          pegas += unidades.length
+          custo += unidades.reduce((s, u) => s + u, 0)
+        }
+        if (pegas === r.cobertas) minimo = Math.min(minimo, custo)
+      }
+      expect(r.total).toBe(minimo)
+    }
   })
 })

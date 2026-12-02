@@ -62,6 +62,7 @@ Calculados à mão a partir do protótipo, para os testes não copiarem o result
 | UT-21 | RNF-05 | Todos os resultados de cálculo são inteiros, inclusive com valores como 1999 x 3 e frete. |
 | UT-22 | RNF-05 | Entrada de valor: `1.234,50`=123450, `12,5`=1250, `12.50`=1250, `1.234`=123400, `0`=0. Dão nulo: vazio, só espaços, `abc`, `-1`, `12,345`. `[D4]` |
 | UT-23 | RNF-05 | Formatação em reais de 0, 1850 e 123450, e valor simples para campos (`18,50`). |
+| UT-57 | RF-19a | Divisão pelo menor total, com um frete por vendedor: no seed, 7 cartas no Bazar e 4 no Grupo, 112950. Respeita os vendedores permitidos, não abre frete que não compensa, desempata por menos vendedores e iguala a força bruta em casos sorteados. |
 
 ### Importação e busca (`src/lib/import`, `server/rotas/cartas.ts`)
 
@@ -209,6 +210,7 @@ Renderizam a aplicação inteira no jsdom e conferem o que a pessoa vê: título
 | CT-19 | RF-16, RF-17, RF-19 | Comparar: abas, mais barato com R$ 1.139,00, R$ 88,00 abaixo da referência, matriz com diferença em valor e percentual, "só 1 de 2", fretes editáveis, cobertura "4 de 11". |
 | CT-20 | RF-20, RF-21 | Modal "Criar lista": nome sugerido, "Só as cartas que faltam" marcada com 11, "Todas" com 24, botão com a quantidade, deck completo. |
 | CT-21 | RF-25, RF-25a | Gerar imagem: começa com 8 colunas, limites de 2 a 12, prévia, botões "Baixar PNG" e "Copiar imagem". |
+| CT-22 | RF-19a | Dividir entre vendedores: R$ 1.129,50, R$ 9,50 a menos que tudo no Bazar, cartas de cada vendedor. Desmarcar um vendedor refaz a divisão e avisa o que falta. |
 ## 4. Verificação com serviços reais
 
 Rodam no projeto Supabase depois de P2. Toda gravação acontece dentro de uma transação desfeita no fim.
@@ -245,6 +247,7 @@ Rodam no projeto Supabase depois de P2. Toda gravação acontece dentro de uma t
 | RF-17 | UT-16, UT-17, UT-20, UT-38, E2E-18, CT-19 |
 | RF-18 | UT-16, UT-17, E2E-19 |
 | RF-19 | UT-18, UT-19, E2E-20, CT-19 |
+| RF-19a | UT-57, CT-22 |
 | RF-20 | UT-09, UT-10, E2E-21, CT-20 |
 | RF-21 | UT-11, E2E-22, CT-20 |
 | RF-22 | UT-12, E2E-23, CT-12 |
@@ -276,7 +279,7 @@ Rodam no projeto Supabase depois de P2. Toda gravação acontece dentro de uma t
 | 05-decks-e-listas | E2E-01, E2E-02, E2E-03, E2E-04, E2E-05, E2E-11, E2E-12, E2E-13, E2E-32, E2E-33, E2E-34, E2E-39, CT-06, CT-07, CT-08, CT-09, CT-10, CT-11, CT-12, CT-13 |
 | 06-busca-e-importacao | UT-24, UT-25, UT-26, UT-27, UT-48, E2E-06, E2E-07, E2E-08, E2E-09, E2E-10, E2E-30, CT-14, CT-15 |
 | 07-vendedores-e-referencias | E2E-14, E2E-15, E2E-16, CT-16, CT-17, CT-18 |
-| 08-comparacao | E2E-17, E2E-18, E2E-19, E2E-20, CT-19 |
+| 08-comparacao | UT-57, E2E-17, E2E-18, E2E-19, E2E-20, CT-19, CT-22 |
 | 09-criar-lista | E2E-21, E2E-22, E2E-23, CT-20 |
 | 10-exportacao | UT-28, UT-29, UT-46, UT-47, E2E-24, E2E-25, E2E-26, E2E-27, CT-21 |
 | 11-acabamento | E2E-29, E2E-36, E2E-37, E2E-40, SMK-04 |

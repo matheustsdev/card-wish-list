@@ -2,10 +2,10 @@
 import { type FormEvent, type ReactNode, useState } from 'react'
 import { Confirmar, Dialogo } from '../components/Dialogo.tsx'
 import { useAviso } from '../lib/avisoContexto.ts'
-import { compararPacote, diferenca, origensDoDeck } from '../lib/calc/index.ts'
+import { cartaDe, compararPacote, diferenca, dividirPacote, origensDoDeck } from '../lib/calc/index.ts'
 import { useAcoes } from '../lib/dados/acoes.ts'
 import type { Abrir } from '../lib/destinos.ts'
-import { formatarReais, lerValor, plural, valorDeCampo } from '../lib/formato.ts'
+import { formatarReais, lerValor, nomeCompleto, plural, valorDeCampo } from '../lib/formato.ts'
 import type { Dados, Pacote } from '../lib/modelo.ts'
 
 type Props = { dados: Dados; abrir: (d: Abrir) => void }
@@ -109,6 +109,8 @@ export function Comparar({ dados, abrir }: Props) {
         </div>
       </div>
 
+      {ofertados.length > 1 && <Divisao dados={dados} pacoteId={pacote.pacote_id} ofertados={ofertados} melhor={melhor} />}
+
       <div className="card">
         <div className="title-row" style={{ marginBottom: 14 }}>
           <h2>{plural(k.necessario, 'carta', 'cartas')} no pacote</h2>
@@ -201,6 +203,71 @@ export function Comparar({ dados, abrir }: Props) {
         />
       )}
     </>
+  )
+}
+
+type Comparado = ReturnType<typeof compararPacote>['vendedores'][number]
+
+/** A compra dividida pelo menor total, com um frete por vendedor. Desmarcar um vendedor refaz a divisão sem ele (RF-19a). */
+function Divisao({ dados, pacoteId, ofertados, melhor }: { dados: Dados; pacoteId: string; ofertados: Comparado[]; melhor?: Comparado }) {
+  const [fora, setFora] = useState<string[]>([])
+  const nomeDo = (id: string) => dados.vendedores.find((v) => v.vendedor_id === id)?.nome ?? ''
+  const d = dividirPacote(dados, pacoteId, ofertados.map((v) => v.vendedor_id).filter((id) => !fora.includes(id)))
+  const economia = melhor && d.faltam === 0 ? melhor.total - d.total : null
+
+  return (
+    <section className="card flex flex-col gap-4" aria-labelledby="divisao">
+      <div className="title-row">
+        <div>
+          <h2 id="divisao">Dividir entre vendedores</h2>
+          <p>A combinação mais barata, com um frete por vendedor.</p>
+        </div>
+        {d.compras.length > 0 && (
+          <div className="sm:text-right">
+            <strong className="text-2xl font-semibold">{formatarReais(d.total)}</strong>
+            {melhor && economia !== null && (
+              <span className={`block ${classeDif(-economia)}`}>
+                {economia === 0
+                  ? `Igual a comprar tudo em ${nomeDo(melhor.vendedor_id)}`
+                  : `${formatarReais(Math.abs(economia))} a ${economia > 0 ? 'menos' : 'mais'} que tudo em ${nomeDo(melhor.vendedor_id)}`}
+              </span>
+            )}
+          </div>
+        )}
+      </div>
+      <fieldset className="m-0 flex min-w-0 flex-wrap gap-2 border-0 p-0">
+        <legend className="visually-hidden">Vendedores na divisão</legend>
+        {ofertados.map(({ vendedor_id: id }) => (
+          <label key={id} className="opt">
+            <input type="checkbox" checked={!fora.includes(id)} onChange={() => setFora(fora.includes(id) ? fora.filter((x) => x !== id) : [...fora, id])} />
+            {nomeDo(id)}
+          </label>
+        ))}
+      </fieldset>
+      {d.faltam > 0 && <p><span className="pill warn">{`${plural(d.faltam, 'carta', 'cartas')} sem oferta nesses vendedores`}</span></p>}
+      <ul className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))] gap-x-8 gap-y-5 p-0">
+        {d.compras.map((c) => (
+          <li key={c.vendedor_id} aria-label={nomeDo(c.vendedor_id)}>
+            <div className="flex justify-between gap-3">
+              <h3 className="m-0 font-semibold">{nomeDo(c.vendedor_id)}</h3>
+              <b className="num font-semibold">{formatarReais(c.total)}</b>
+            </div>
+            <p className="faint">{`${plural(c.quantidade, 'carta', 'cartas')} · ${formatarReais(c.subtotal)} + ${formatarReais(c.frete)} de frete`}</p>
+            <ul className="m-0 mt-2 list-none p-0">
+              {c.partes.map((p) => {
+                const carta = cartaDe(dados, p.carta_id)
+                return (
+                  <li key={p.carta_id} className="flex justify-between gap-3 border-t border-rule py-1.5">
+                    <span>{`${p.quantidade}x ${carta ? nomeCompleto(carta) : p.carta_id}`}</span>
+                    <span className="num">{formatarReais(p.quantidade * p.valor_centavos)}</span>
+                  </li>
+                )
+              })}
+            </ul>
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }
 
